@@ -117,7 +117,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:24px}footer 
   <section id="v-ruang" class="hide"></section>
   <section id="v-penjadwalan" class="hide"></section>
   <section id="v-konfigurasi" class="hide"></section>
-  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></footer>
+  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></footer>
 </main>
 <div id="modal"></div>
 <div id="tip" class="tip hide" role="tooltip"></div>
@@ -363,7 +363,7 @@ $("btnLogin").onclick=function(){
    '<h2 class="lt">Penjadwalan Perkuliahan</h2><div class="ls">FPSH - Universitas Muhammadiyah Malang</div>'+
    '<div class="ll">Alamat Email</div><div class="inw">'+ic('<path d="M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1zm19 3.7V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8.7l9.5 5.9a1 1 0 0 0 1 0L22 8.7z"/>')+'<input id="em" type="email" placeholder="user@umm.ac.id" autocomplete="username" autocapitalize="none"></div>'+
    '<div class="ll">Password</div><div class="inw">'+ic('<path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/>')+'<input id="pw" type="password" placeholder="********" autocomplete="current-password"></div>'+
-   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></div></div>';
+   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></div></div>';
   $("em").focus();
   [$("em"),$("pw")].forEach(function(el){el.onkeydown=function(e){if(e.key==="Enter")$("go").click()}});
   $("go").onclick=function(){this.disabled=true;post({action:"login",email:$("em").value,password:$("pw").value}).then(function(r){
@@ -685,7 +685,7 @@ function pjTampil(){
    '<button class="btn" onclick="PJ.rk=null;pjKuliah(true)">Muat ulang status</button>'+
    (nJ?'<button class="btn" onclick="pjUnduhHasil()">Unduh jadwal (.xlsx)</button>':"")+
    '<span style="color:var(--mut)">'+jml+' dari '+pl.length+' prodi sudah mengunggah'+(kunci?" — tombol sebar terkunci":(lengkap?"":" — tombol sebar aktif setelah semua prodi mengunggah"))+'</span></div>'+
-   '<p style="color:var(--mut);font-size:12px;margin-top:12px">Aturan sebar: menghormati sheet Proteksi Jadwal, ruang khusus (K) hanya untuk mata kuliah yang tercantum, kapasitas ruang, serta bentrok ruang/dosen/kelas · semester rendah diproses lebih dulu sehingga mendapat sesi pagi lebih awal · tiap semester (per prodi &amp; kelas) maksimal 2 mata kuliah per hari, toleransi sampai 3 bila terpaksa · mata kuliah multi-JS tidak terpotong waktu istirahat · pemecahan JS hanya dilakukan bila diisi pada kolom "Pecah JS" di file .xlsx (mis. 3+2: dua pertemuan di hari berbeda, hanya untuk JS ≥ 4); tanpa isian, mata kuliah dijadwalkan sebagai satu blok · sistem mencoba beberapa susunan (mata kuliah tersulit lebih dulu) dan menggeser mata kuliah penghalang sebelum menyerah · mata kuliah yang tetap tidak bisa ditempatkan dicatat beserta kendala dan sarannya, lalu muncul sebagai <b>prioritas</b> di Penjadwalan Manual · hasil otomatis ditandai Ket = "Auto-sebar" dan akan diganti bila sebar dijalankan ulang (jadwal manual tidak diubah).</p></div>'+
+   '<p style="color:var(--mut);font-size:12px;margin-top:12px">Aturan sebar: menghormati sheet Proteksi Jadwal, ruang khusus (K) hanya untuk mata kuliah yang tercantum, kapasitas ruang, serta bentrok ruang/dosen/kelas · semester rendah diproses lebih dulu sehingga mendapat sesi pagi lebih awal · tiap semester (per prodi &amp; kelas) maksimal 2 mata kuliah per hari, toleransi sampai 3 bila terpaksa · mata kuliah multi-JS tidak terpotong waktu istirahat · pemecahan JS hanya dilakukan bila diisi pada kolom "Pecah JS" di file .xlsx (mis. 3+2 atau 2+2+2: 2–3 pertemuan di hari berbeda, hanya untuk JS ≥ 4); tanpa isian, mata kuliah dijadwalkan sebagai satu blok · sistem mencoba beberapa susunan (mata kuliah tersulit lebih dulu) dan menggeser mata kuliah penghalang sebelum menyerah · mata kuliah yang tetap tidak bisa ditempatkan dicatat beserta kendala dan sarannya, lalu muncul sebagai <b>prioritas</b> di Penjadwalan Manual · hasil otomatis ditandai Ket = "Auto-sebar" dan akan diganti bila sebar dijalankan ulang (jadwal manual tidak diubah).</p></div>'+
    pjHasilHtml();
 }
 function pjPulihkan(i,apa){
@@ -747,7 +747,7 @@ function pjBuatXlsx(p){
     ["2. Nama dosen harus SAMA PERSIS dengan sheet \"Daftar Dosen\" (salin-tempel)."],
     ["3. Satu mata kuliah dibuka untuk beberapa kelas: salin barisnya, lalu isi Kelas/Peserta/Dosen masing-masing."],
     ["4. Mata kuliah yang tidak dibuka semester ini: hapus barisnya."],
- ["    Kolom Pecah JS (opsional): kosongkan bila mata kuliah dijadwalkan sebagai satu blok. Isi mis. 3+2 untuk memecahnya menjadi dua pertemuan di hari berbeda. Hanya untuk JS minimal 4, jumlah bagian harus sama dengan JS (JS 5 = 3+2 atau 4+1), bilangan bulat, maksimal 2 bagian."],
+ ["    Kolom Pecah JS (opsional): kosongkan bila mata kuliah dijadwalkan sebagai satu blok. Isi mis. 3+2 (dua pertemuan) atau 2+2+2 (tiga pertemuan) untuk memecahnya menjadi beberapa pertemuan di hari berbeda. Hanya untuk JS minimal 4, jumlah seluruh bagian harus sama dengan JS (JS 5 = 3+2, 4+1, atau 2+2+1; JS 6 = 3+3 atau 2+2+2), bilangan bulat, maksimal 3 bagian."],
     ["5. Jangan mengubah judul kolom, nama mata kuliah, dan jangan memindahkan sheet pertama. Simpan sebagai .xlsx lalu unggah lewat tombol Unggah Mata Kuliah (atau kirim ke Admin)."]]);
   pt["!cols"]=[{wch:120}];
   var dd=XLSX.utils.aoa_to_sheet([["Daftar Dosen"]].concat((S.d.dosen||[]).slice().sort().map(function(n){return [n]}))); dd["!cols"]=[{wch:60}];

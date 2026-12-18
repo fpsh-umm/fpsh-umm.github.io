@@ -117,7 +117,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:24px}footer 
   <section id="v-ruang" class="hide"></section>
   <section id="v-penjadwalan" class="hide"></section>
   <section id="v-konfigurasi" class="hide"></section>
-  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></footer>
+  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></footer>
 </main>
 <div id="modal"></div>
 <div id="tip" class="tip hide" role="tooltip"></div>
@@ -224,7 +224,7 @@ var LV_WAJIB_PRODI=["tendik_prodi","kaprodi"];       /* prodi terkunci wajib dii
 var FAS_DEF={super_admin:["tambah","ubah","hapus"],admin:["tambah","ubah","hapus"],tendik_fak:["tambah","ubah","hapus"],tendik_prodi:["tambah","ubah","hapus"],kaprodi:["tambah","ubah","hapus"],dekanat:[],viewer:[]};
 function lvLabel(l){return LV_LABEL[l]||l}
 function terkunci(){return !!(S.user&&LV_PRODI.indexOf(S.user.level)>-1&&S.user.prodi)}
-function can(f){if(!S.user)return false;if(S.user.level==="super_admin")return true;if(LV_BACA.indexOf(S.user.level)>-1)return false;var fas=S.user.fas||FAS_DEF[S.user.level]||[];return fas.indexOf(f)>-1}
+function can(f){if(!S.user)return false;if(S.user.level==="super_admin")return true;if(LV_BACA.indexOf(S.user.level)>-1)return false;if(f==="ubah"||f==="hapus"){var kk=(S.d&&S.d.config&&S.d.config.kunci_aksi)||{};if((kk[S.user.level]||[]).indexOf(f)>-1)return false}var fas=S.user.fas||FAS_DEF[S.user.level]||[];return fas.indexOf(f)>-1}
 function adminTambah(){return !!S.user&&(S.user.level==="admin"||S.user.level==="super_admin")&&can("tambah")} /* tombol + Tambah jadwal: hanya admin & super_admin */
 function bisaEdit(r,f){return can(f||"ubah")&&!(terkunci()&&r&&r.prodi!==S.user.prodi)}
 
@@ -263,7 +263,7 @@ function rowHtml(r){
 function vJadwal(){
   var opt=function(a,v,all,lab){return '<option value="">'+all+'</option>'+a.map(function(x){return '<option value="'+esc(x)+'" '+(x===v?"selected":"")+'>'+esc(lab?lab(x):x)+'</option>'}).join("")};
   var l=daftar(), h='<div class="tool"><select onchange="S.prodi=this.value;vJadwal()">'+opt(S.d.prodiList,S.prodi,"Semua program studi",pLabel)+'</select><select onchange="S.hari=this.value;vJadwal()">'+opt(S.d.hari,S.hari,"Semua hari")+'</select>'+
-   '<input class="grow" id="q" placeholder="Cari mata kuliah, dosen, ruang…" value="'+esc(S.q)+'" oninput="S.q=this.value;cari()">'+(adminTambah()?'<button class="btn p" onclick="bukaForm()">Penjadwalan Manual'+(prioAktif().length?' ('+prioAktif().length+' prioritas)':"")+'</button>':"")+'</div><div id="list"></div>';
+   '<input class="grow" id="q" placeholder="Cari mata kuliah, dosen, ruang…" value="'+esc(S.q)+'" oninput="S.q=this.value;cari()">'+(adminTambah()?'<button class="btn p" onclick="bukaForm()">Penjadwalan Manual'+(prioAktif().length?' ('+prioAktif().length+' prioritas)':"")+'</button>':"")+(bisaUnduhJadwal()?'<button class="btn" onclick="pjUnduhHasil()">Unduh jadwal (.xlsx)</button>':"")+'</div><div id="list"></div>';
   $("v-jadwal").innerHTML=prioCard()+h; cari();
 }
 function cari(){
@@ -363,7 +363,7 @@ $("btnLogin").onclick=function(){
    '<h2 class="lt">Penjadwalan Perkuliahan</h2><div class="ls">FPSH - Universitas Muhammadiyah Malang</div>'+
    '<div class="ll">Alamat Email</div><div class="inw">'+ic('<path d="M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1zm19 3.7V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8.7l9.5 5.9a1 1 0 0 0 1 0L22 8.7z"/>')+'<input id="em" type="email" placeholder="user@umm.ac.id" autocomplete="username" autocapitalize="none"></div>'+
    '<div class="ll">Password</div><div class="inw">'+ic('<path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/>')+'<input id="pw" type="password" placeholder="********" autocomplete="current-password"></div>'+
-   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></div></div>';
+   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></div></div>';
   $("em").focus();
   [$("em"),$("pw")].forEach(function(el){el.onkeydown=function(e){if(e.key==="Enter")$("go").click()}});
   $("go").onclick=function(){this.disabled=true;post({action:"login",email:$("em").value,password:$("pw").value}).then(function(r){
@@ -478,7 +478,7 @@ function hapus(id){if(!confirm("Hapus jadwal ini?"))return;post({action:"delete"
 
 /* ---------- Konfigurasi Data (khusus super_admin) ---------- */
 var K = { sub:"pengguna", w:null, u:[] };
-var KSUB = [["pengguna","Pengguna & Hak Akses"],["ta","Tahun Akademik & Semester"],["prodi","Program Studi"],["dosen","Dosen"],["hari","Hari Kuliah"],["jam","Sesi / Jam Kuliah"],["ruang","Ruang Kuliah"],["proteksi","Proteksi"]];
+var KSUB = [["pengguna","Pengguna & Hak Akses"],["ta","Tahun Akademik & Semester"],["prodi","Program Studi"],["dosen","Dosen"],["hari","Hari Kuliah"],["jam","Sesi / Jam Kuliah"],["ruang","Ruang Kuliah"],["proteksi","Proteksi"],["kunci","Nonaktifkan Ubah/Hapus"]];
 var FAS = [["tambah","Penjadwalan Manual (tambah jadwal)"],["ubah","Ubah jadwal"],["hapus","Hapus jadwal"]];
 function kSalin(){
   var c=S.d.config||{}, lst=Array.from(new Set((c.ta_list||[]).concat(c.ta_aktif||[]))), g=c.semester||{};
@@ -487,12 +487,13 @@ function kSalin(){
     proteksi:S.d.proteksi.map(function(x){return{mk:x.mk,prodi:x.prodi,hari:x.hari,sesi:x.sesi}}),
     dosen:null, /* dimuat dari server saat tab Dosen dibuka (data pribadi hanya untuk Super Admin) */
     prodi:(S.d.prodi||S.d.prodiList.map(function(p){return{nama:p}})).map(function(p){return{nama:p.nama}}),
+    kunci:(function(){var k=c.kunci_aksi||{},o={};["tendik_prodi","tendik_fak"].forEach(function(l){var a=k[l]||[];o[l]={ubah:a.indexOf("ubah")>-1,hapus:a.indexOf("hapus")>-1}});return o})(),
     ta:{list:lst.length?lst:[S.ta],aktif:(c.ta_aktif||[])[0]||lst[0]||S.ta,sem:g.genap?"Genap":"Ganjil"} };
 }
 function vKonfigurasi(){
   if(!K.w) kSalin();
   $("v-konfigurasi").innerHTML='<div class="tool">'+KSUB.map(function(s){return '<button class="btn'+(K.sub===s[0]?" p":"")+'" onclick="K.sub=\''+s[0]+'\';vKonfigurasi()">'+s[1]+'</button>'}).join("")+'</div><div class="card" id="kbody"></div>';
-  ({pengguna:kPengguna,ta:kTA,prodi:kProdi,dosen:kDosen,hari:kHari,jam:kJam,ruang:kRuang,proteksi:kProteksi})[K.sub]();
+  ({pengguna:kPengguna,ta:kTA,prodi:kProdi,dosen:kDosen,hari:kHari,jam:kJam,ruang:kRuang,proteksi:kProteksi,kunci:kKunci})[K.sub]();
 }
 function kErr(r){ if(r&&r.expired){S.user=S.token=null;render();return} $("kerr").innerHTML='<div class="err">'+esc((r&&r.error)||"Gagal terhubung ke server.")+'</div>' }
 function kCell(n,i,c,v){
@@ -520,9 +521,21 @@ function kSimpan(n){
     prodi:function(){return w.prodi.map(function(r){return{nama:r.nama}})},
     ruang:function(){return w.ruang},
     proteksi:function(){return w.proteksi},
+    kunci:function(){return w.kunci},
     ta:function(){return{list:w.ta.list,aktif:w.ta.aktif,semester:w.ta.sem}}}[n]();
   post({action:"cfgSave",tabel:n,data:data}).then(function(r){
     if(r.ok){toast("Konfigurasi tersimpan");K.w=null;muat()}else kErr(r)}).catch(function(){kErr()});
+}
+function kKunci(){
+  var k=K.w.kunci;
+  $("kbody").innerHTML='<p style="color:var(--mut);margin-bottom:10px">Centang untuk <b>menonaktifkan</b> tombol <b>Ubah</b> dan/atau <b>Hapus</b> pada jadwal bagi seluruh akun di level tersebut. Tombolnya hilang dari tampilan dan penyimpanan/penghapusan juga ditolak oleh server. Hak akses Admin dan Super Admin tidak terpengaruh.</p>'+
+   '<div class="scroll"><table class="kt"><tr><th>Level</th><th>Nonaktifkan tombol Ubah</th><th>Nonaktifkan tombol Hapus</th></tr>'+
+   [["tendik_prodi","Tendik Prodi"],["tendik_fak","Tendik Fak."]].map(function(l){
+     return '<tr><td><b>'+l[1]+'</b></td>'+
+      '<td><label class="kfas"><input type="checkbox" '+(k[l[0]].ubah?"checked":"")+' onchange="K.w.kunci.'+l[0]+'.ubah=this.checked"> Nonaktif</label></td>'+
+      '<td><label class="kfas"><input type="checkbox" '+(k[l[0]].hapus?"checked":"")+' onchange="K.w.kunci.'+l[0]+'.hapus=this.checked"> Nonaktif</label></td></tr>'}).join("")+
+   '</table></div><p style="color:var(--mut);font-size:12px;margin-top:8px">Akun yang sedang login mengikuti perubahan ini paling lambat setelah data disegarkan otomatis (±5 menit); penolakan oleh server berlaku seketika.</p>'+
+   '<div id="kerr"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" onclick="kSimpan(\'kunci\')">Simpan perubahan</button></div>';
 }
 function kProdi(){kGrid("prodi",[{k:"nama",l:"Program studi"}],"Urutan baris = urutan pilihan Program Studi di seluruh aplikasi (atur dengan ▲▼). Program studi yang masih dipakai jadwal tidak dapat dihapus. Data ini tersimpan di sheet \"Prodi\".",{prodi:{nama:""}},true)}
 /* ---- Dosen: data lengkap + filter ---- */
@@ -622,6 +635,7 @@ function kuHapus(em){if(!confirm("Hapus pengguna "+em+"?"))return;
   post({action:"cfgUserDelete",email:em}).then(function(r){if(r.ok){K.u=r.data;kuList();toast("Pengguna dihapus")}else kErr(r)}).catch(function(){kErr()})}
 
 /* ---------- Penjadwalan (Kuliah, Ujian) — khusus super_admin & admin ---------- */
+function bisaUnduhJadwal(){return !!(S.user&&(S.user.level==="tendik_fak"||(S.user.level==="tendik_prodi"&&S.user.prodi)))} /* tombol Unduh jadwal (.xlsx) di tab Jadwal untuk Tendik Fak. & Tendik Prodi */
 function isTP(){return !!(S.user&&S.user.level==="tendik_prodi"&&S.user.prodi)}
 function bisaPenjadwalan(){return !!(S.user&&(S.user.level==="super_admin"||(S.user.level==="admin"&&!S.user.prodi)))}
 var PJ={sub:"kuliah",rk:null,st:{},sebar:{},key:"",pl:[],hasil:null,err:null};
@@ -632,7 +646,7 @@ function vPenjadwalan(){
   if(PJ.sub==="kuliah")pjKuliah();else pjUjian();
 }
 function pjUjian(){$("pjbody").innerHTML='<div class="card empty">Alur Penjadwalan Ujian belum ditentukan. Setelah alurnya disampaikan, fitur ini dilengkapi di tab ini.</div>'}
-function pjMK(){var s=String(S.sem).trim().toLowerCase();return S.d.mk.filter(function(m){return Number(String(m.js==null?"":m.js).replace(",","."))>0&&String(m.ket||"").trim().toUpperCase()==="R"&&String(m.sem||"").trim().toLowerCase()===s})}
+function pjMK(){if(PJ.mkR&&PJ.mkKey===S.ta+"|"+S.sem)return PJ.mkR;var s=String(S.sem).trim().toLowerCase();return S.d.mk.filter(function(m){return Number(String(m.js==null?"":m.js).replace(",","."))>0&&String(m.ket||"").trim().toUpperCase()==="R"&&String(m.sem||"").trim().toLowerCase()===s})}
 function pjKuliah(force){
   var key=S.ta+"|"+S.sem;
   if(force||PJ.key!==key||!PJ.rk){
@@ -640,7 +654,7 @@ function pjKuliah(force){
     post({action:"rkList",ta:S.ta,sem:S.sem}).then(function(r){
       if(r.expired){S.user=S.token=null;render();return}
       if(!r.ok){$("pjbody").innerHTML='<div class="err">'+esc(r.error)+'</div>';return}
-      PJ.rk=r.data;PJ.st=r.status||{};PJ.sebar=r.sebar||{};PJ.key=key;pjTampil()}).catch(function(){$("pjbody").innerHTML='<div class="err">Gagal terhubung ke server.</div>'});
+      PJ.rk=r.data;PJ.st=r.status||{};PJ.sebar=r.sebar||{};PJ.key=key;if(r.mk){PJ.mkR=r.mk;PJ.mkKey=key}pjTampil()}).catch(function(){$("pjbody").innerHTML='<div class="err">Gagal terhubung ke server.</div>'});
     return;
   }
   pjTampil();
@@ -734,11 +748,12 @@ function pjUnduh(i){
   post({action:"rkUnduh",prodi:p,ta:S.ta,sem:S.sem}).then(function(r){
     if(r.expired){S.user=S.token=null;render();return}
     if(!r.ok){toast(r.error,6000);pjKuliah(true);return}
-    pjBuatXlsx(p); if(isTP())pjKuliah(true);
+    if(r.mk&&PJ.mkR&&PJ.mkKey===S.ta+"|"+S.sem)PJ.mkR=PJ.mkR.filter(function(x){return x.prodi!==p}).concat(r.mk);
+    pjBuatXlsx(p,r.mk); if(isTP())pjKuliah(true);
   }).catch(function(){toast("Gagal terhubung ke server.")});
 }
-function pjBuatXlsx(p){
-  var m=pjMK().filter(function(x){return x.prodi===p}).sort(function(a,b){return (a.smt-b.smt)||String(a.nama).localeCompare(b.nama)});
+function pjBuatXlsx(p,segar){
+  var m=(segar||pjMK()).filter(function(x){return x.prodi===p}).sort(function(a,b){return (a.smt-b.smt)||String(a.nama).localeCompare(b.nama)});
   var head=["Program Studi","Semester Ke-","Mata Kuliah","SKS","JS","Pecah JS","Kelas","Peserta","Dosen Koordinator","Anggota 1","Anggota 2","Anggota 3"];
   var ws=XLSX.utils.aoa_to_sheet([head].concat(m.map(function(x){return [p,x.smt,x.nama,x.sks,x.js,"","","","","","",""]})));
   ws["!cols"]=[{wch:34},{wch:12},{wch:44},{wch:6},{wch:6},{wch:10},{wch:8},{wch:9},{wch:38},{wch:38},{wch:38},{wch:38}];
@@ -789,12 +804,14 @@ function pjUnggah(i){
 function pjUnduhHasil(){
   if(!pjAdaXLSX())return;
   var hi=function(h){return S.d.hari.indexOf(h)};
-  var l=S.d.jadwal.filter(aktif).sort(function(a,b){return hi(a.hari)-hi(b.hari)||a.mulai-b.mulai||String(a.prodi).localeCompare(b.prodi)});
+  var tpOnly=isTP()?S.user.prodi:null;   /* Tendik Prodi: hanya jadwal prodinya; Tendik Fak. & Admin: semua prodi */
+  var l=S.d.jadwal.filter(aktif).filter(function(r){return !tpOnly||r.prodi===tpOnly}).sort(function(a,b){return hi(a.hari)-hi(b.hari)||a.mulai-b.mulai||String(a.prodi).localeCompare(b.prodi)});
   var head=["Tahun Akademik","Semester","Program Studi","Semester Ke-","Hari","Jam Ke (Mulai)","Jam Ke (Selesai)","Jam Mulai","Jam Selesai","Ruang","Mata Kuliah","Kelas","Peserta","Dosen Koordinator","Anggota 1","Anggota 2","Anggota 3"];
   var rows=l.map(function(r){var w=waktu(r);return [r.ta,r.sem,r.prodi,r.smt||"",r.hari,r.mulai,r.selesai,w[0],w[1],r.ruang,r.mk,r.kelas,r.peserta,r.dosen[0]||"",r.dosen[1]||"",r.dosen[2]||"",r.dosen[3]||""]});
+  if(!rows.length){toast("Belum ada jadwal pada "+S.ta+" · "+S.sem+" untuk diunduh.",5000);return}
   var ws=XLSX.utils.aoa_to_sheet([head].concat(rows));
   ws["!cols"]=[12,9,32,11,9,12,13,10,11,8,42,7,9,34,30,30,30].map(function(w){return{wch:w}});
-  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Jadwal"); XLSX.writeFile(wb,"Jadwal_Kuliah_"+S.ta.replace("/","-")+"_"+S.sem+".xlsx");
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Jadwal"); XLSX.writeFile(wb,"Jadwal_Kuliah_"+(tpOnly?tpOnly.replace(/[^A-Za-z0-9]+/g,"_")+"_":"")+S.ta.replace("/","-")+"_"+S.sem+".xlsx");
 }
 
 /* ---------- demo (tanpa server) ---------- */

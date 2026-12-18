@@ -80,6 +80,7 @@ table.kt{min-width:0}.kt th,.kt td{height:auto;padding:4px;text-align:left}.kt i
 .toast.proses{display:flex;align-items:center;gap:10px;background:var(--navy);border:1px solid rgba(255,255,255,.18)}
 .toast.proses::before{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes naik{from{transform:translateY(0)}to{transform:translateY(-50%)}}.marq{height:330px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}.marq-in{animation:naik var(--dur,40s) linear infinite;will-change:transform}.marq:hover .marq-in{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.marq{overflow:auto;-webkit-mask-image:none;mask-image:none}.marq-in{animation:none}.marq-dup{display:none}}@media print{.marq{height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none}.marq-in{animation:none}.marq-dup{display:none}}
 /* identitas pengguna */
 .hid{text-align:right;font-size:12px;line-height:1.3;max-width:340px;align-self:center}.hid b{display:block;font-size:13px}.hid span{opacity:.8}
 header{border-bottom:4px solid var(--yel)}
@@ -117,7 +118,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:24px}footer 
   <section id="v-ruang" class="hide"></section>
   <section id="v-penjadwalan" class="hide"></section>
   <section id="v-konfigurasi" class="hide"></section>
-  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></footer>
+  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></footer>
 </main>
 <div id="modal"></div>
 <div id="tip" class="tip hide" role="tooltip"></div>
@@ -246,14 +247,14 @@ function vRingkasan(){
   hari.forEach(function(h){per[h]=0}); j.forEach(function(r){per[r.hari]=(per[r.hari]||0)+1; r.dosen.forEach(function(d){load[d]=(load[d]||0)+(r.selesai-r.mulai+1)})});
   var mx=Math.max(1,Math.max.apply(null,hari.map(function(h){return per[h]||0})));
   var pr={}; j.forEach(function(r){pr[r.prodi]=(pr[r.prodi]||0)+1});
-  var top=Object.keys(load).sort(function(a,b){return load[b]-load[a]}).slice(0,6);
+  var top=Object.keys(load).sort(function(a,b){return load[b]-load[a]||String(a).localeCompare(b)});   /* semua dosen, beban terbesar di atas */
   var live=j.filter(berlangsung), pn=adminTambah()?prioAktif().length:0;
   $("v-ringkasan").innerHTML=(pn?'<div class="banner"><b>'+pn+' mata kuliah belum terjadwal</b> karena tidak bisa disebar otomatis. <a style="cursor:pointer;font-weight:700;text-decoration:underline" onclick="S.tab=\'jadwal\';render()">Jadwalkan secara manual (prioritas)</a></div>':"")+'<div class="grid stats">'+
    [["Sesi terjadwal",j.length],["Program studi",Object.keys(pr).length],["Dosen mengajar",Object.keys(load).length],["Ruang terpakai",new Set(j.map(function(r){return r.ruang})).size]]
    .map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><strong>'+s[1]+'</strong></div>'}).join("")+'</div>'+
    (live.length?'<div class="card" style="margin-bottom:14px"><h2><span class="tag ok">Sedang berlangsung</span></h2>'+live.map(rowHtml).join("")+'</div>':"")+
    '<div class="grid two"><div class="card"><h2>Sesi per hari</h2>'+hari.map(function(h){return '<div class="bar"><span>'+esc(h)+'</span><div><i style="width:'+(per[h]/mx*100)+'%"></i></div><b>'+(per[h]||0)+'</b></div>'}).join("")+'</div>'+
-   '<div class="card"><h2>Beban jam dosen tertinggi</h2>'+(top.length?top.map(function(d){return '<div class="bar" style="grid-template-columns:1fr 50px"><span>'+esc(d)+'</span><b>'+load[d]+' JS</b></div>'}).join(""):'<div class="empty">Belum ada data.</div>')+'</div></div>';
+   '<div class="card"><h2>Beban Mengajar Dosen</h2>'+(top.length?(function(){var baris=top.map(function(d,i){return '<div class="bar" style="grid-template-columns:1fr 50px"><span>'+(i+1)+'. '+esc(d)+'</span><b>'+load[d]+' JS</b></div>'}).join("");var gerak=top.length>8;return gerak?'<div class="marq" title="Arahkan kursor untuk menjeda"><div class="marq-in" style="--dur:'+Math.max(20,top.length*2.2)+'s"><div>'+baris+'</div><div class="marq-dup" aria-hidden="true">'+baris+'</div></div></div>':baris})():'<div class="empty">Belum ada data.</div>')+'</div></div>';
 }
 function rowHtml(r){
   var w=waktu(r), lv=berlangsung(r);
@@ -364,7 +365,7 @@ $("btnLogin").onclick=function(){
    '<h2 class="lt">Penjadwalan Perkuliahan</h2><div class="ls">FPSH - Universitas Muhammadiyah Malang</div>'+
    '<div class="ll">Alamat Email</div><div class="inw">'+ic('<path d="M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1zm19 3.7V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8.7l9.5 5.9a1 1 0 0 0 1 0L22 8.7z"/>')+'<input id="em" type="email" placeholder="user@umm.ac.id" autocomplete="username" autocapitalize="none"></div>'+
    '<div class="ll">Password</div><div class="inw">'+ic('<path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/>')+'<input id="pw" type="password" placeholder="********" autocomplete="current-password"></div>'+
-   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></div></div>';
+   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></div></div>';
   $("em").focus();
   [$("em"),$("pw")].forEach(function(el){el.onkeydown=function(e){if(e.key==="Enter")$("go").click()}});
   $("go").onclick=function(){this.disabled=true;post({action:"login",email:$("em").value,password:$("pw").value}).then(function(r){

@@ -201,6 +201,7 @@ function muat(manual){
     $("upd").textContent = "Diperbarui " + new Date(S.d.updated).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
     $("banner").innerHTML = DEMO ? '<div class="banner">Mode demo: menampilkan data contoh. Tempel URL Web App di <code>CONFIG.SCRIPT_URL</code> untuk memakai spreadsheet asli (lihat SETUP.md).</div>' : "";
     render(); if(manual) toast("Data disegarkan");
+    if(S.user&&S.token&&!DEMO) post({action:"me"}).then(function(r){ if(r&&r.ok&&JSON.stringify(r.fas)!==JSON.stringify(S.user.fas)){ S.user.fas=r.fas; simpanSesi(); render() } }).catch(function(){});
   }).catch(function(e){ $("banner").innerHTML='<div class="banner">Gagal memuat data: '+esc(e.message)+'</div>' });
 }
 
@@ -224,7 +225,7 @@ var LV_WAJIB_PRODI=["tendik_prodi","kaprodi"];       /* prodi terkunci wajib dii
 var FAS_DEF={super_admin:["tambah","ubah","hapus"],admin:["tambah","ubah","hapus"],tendik_fak:["tambah","ubah","hapus"],tendik_prodi:["tambah","ubah","hapus"],kaprodi:["tambah","ubah","hapus"],dekanat:[],viewer:[]};
 function lvLabel(l){return LV_LABEL[l]||l}
 function terkunci(){return !!(S.user&&LV_PRODI.indexOf(S.user.level)>-1&&S.user.prodi)}
-function can(f){if(!S.user)return false;if(S.user.level==="super_admin")return true;if(LV_BACA.indexOf(S.user.level)>-1)return false;if(f==="ubah"||f==="hapus"){var kk=(S.d&&S.d.config&&S.d.config.kunci_aksi)||{};if((kk[S.user.level]||[]).indexOf(f)>-1)return false}var fas=S.user.fas||FAS_DEF[S.user.level]||[];return fas.indexOf(f)>-1}
+function can(f){if(!S.user)return false;if(S.user.level==="super_admin")return true;if(LV_BACA.indexOf(S.user.level)>-1)return false;var fas=S.user.fas||FAS_DEF[S.user.level]||[];return fas.indexOf(f)>-1}
 function adminTambah(){return !!S.user&&(S.user.level==="admin"||S.user.level==="super_admin")&&can("tambah")} /* tombol + Tambah jadwal: hanya admin & super_admin */
 function bisaEdit(r,f){return can(f||"ubah")&&!(terkunci()&&r&&r.prodi!==S.user.prodi)}
 
@@ -478,8 +479,9 @@ function hapus(id){if(!confirm("Hapus jadwal ini?"))return;post({action:"delete"
 
 /* ---------- Konfigurasi Data (khusus super_admin) ---------- */
 var K = { sub:"pengguna", w:null, u:[] };
-var KSUB = [["pengguna","Pengguna & Hak Akses"],["ta","Tahun Akademik & Semester"],["prodi","Program Studi"],["dosen","Dosen"],["hari","Hari Kuliah"],["jam","Sesi / Jam Kuliah"],["ruang","Ruang Kuliah"],["proteksi","Proteksi"],["kunci","Nonaktifkan Ubah/Hapus"]];
-var FAS = [["tambah","Penjadwalan Manual (tambah jadwal)"],["ubah","Ubah jadwal"],["hapus","Hapus jadwal"]];
+var KSUB = [["pengguna","Pengguna & Hak Akses"],["ta","Tahun Akademik & Semester"],["prodi","Program Studi"],["dosen","Dosen"],["hari","Hari Kuliah"],["jam","Sesi / Jam Kuliah"],["ruang","Ruang Kuliah"],["proteksi","Proteksi"]];
+var FAS = [["tambah","Penjadwalan Manual (tambah jadwal)"],["ubah","Tombol Ubah jadwal"],["hapus","Tombol Hapus jadwal"]];
+function kuHak(u){ if(u.level==="super_admin")return "semua"; if(LV_BACA.indexOf(u.level)>-1)return "hanya lihat"; var off=["ubah","hapus"].filter(function(f){return u.fas.indexOf(f)<0}); return (u.fas.join(", ")||"tidak ada")+(off.length?" · NON AKTIF: "+off.join(", "):"") }
 function kSalin(){
   var c=S.d.config||{}, lst=Array.from(new Set((c.ta_list||[]).concat(c.ta_aktif||[]))), g=c.semester||{};
   K.w={ hari:S.d.hari.map(function(x){return{h:x}}), jam:S.d.jam.map(function(x){return{ke:x.ke,waktu:x.waktu}}),
@@ -487,13 +489,12 @@ function kSalin(){
     proteksi:S.d.proteksi.map(function(x){return{mk:x.mk,prodi:x.prodi,hari:x.hari,sesi:x.sesi}}),
     dosen:null, /* dimuat dari server saat tab Dosen dibuka (data pribadi hanya untuk Super Admin) */
     prodi:(S.d.prodi||S.d.prodiList.map(function(p){return{nama:p}})).map(function(p){return{nama:p.nama}}),
-    kunci:(function(){var k=c.kunci_aksi||{},o={};["tendik_prodi","tendik_fak"].forEach(function(l){var a=k[l]||[];o[l]={ubah:a.indexOf("ubah")>-1,hapus:a.indexOf("hapus")>-1}});return o})(),
     ta:{list:lst.length?lst:[S.ta],aktif:(c.ta_aktif||[])[0]||lst[0]||S.ta,sem:g.genap?"Genap":"Ganjil"} };
 }
 function vKonfigurasi(){
   if(!K.w) kSalin();
   $("v-konfigurasi").innerHTML='<div class="tool">'+KSUB.map(function(s){return '<button class="btn'+(K.sub===s[0]?" p":"")+'" onclick="K.sub=\''+s[0]+'\';vKonfigurasi()">'+s[1]+'</button>'}).join("")+'</div><div class="card" id="kbody"></div>';
-  ({pengguna:kPengguna,ta:kTA,prodi:kProdi,dosen:kDosen,hari:kHari,jam:kJam,ruang:kRuang,proteksi:kProteksi,kunci:kKunci})[K.sub]();
+  ({pengguna:kPengguna,ta:kTA,prodi:kProdi,dosen:kDosen,hari:kHari,jam:kJam,ruang:kRuang,proteksi:kProteksi})[K.sub]();
 }
 function kErr(r){ if(r&&r.expired){S.user=S.token=null;render();return} $("kerr").innerHTML='<div class="err">'+esc((r&&r.error)||"Gagal terhubung ke server.")+'</div>' }
 function kCell(n,i,c,v){
@@ -521,21 +522,9 @@ function kSimpan(n){
     prodi:function(){return w.prodi.map(function(r){return{nama:r.nama}})},
     ruang:function(){return w.ruang},
     proteksi:function(){return w.proteksi},
-    kunci:function(){return w.kunci},
     ta:function(){return{list:w.ta.list,aktif:w.ta.aktif,semester:w.ta.sem}}}[n]();
   post({action:"cfgSave",tabel:n,data:data}).then(function(r){
     if(r.ok){toast("Konfigurasi tersimpan");K.w=null;muat()}else kErr(r)}).catch(function(){kErr()});
-}
-function kKunci(){
-  var k=K.w.kunci;
-  $("kbody").innerHTML='<p style="color:var(--mut);margin-bottom:10px">Centang untuk <b>menonaktifkan</b> tombol <b>Ubah</b> dan/atau <b>Hapus</b> pada jadwal bagi seluruh akun di level tersebut. Tombolnya hilang dari tampilan dan penyimpanan/penghapusan juga ditolak oleh server. Hak akses Admin dan Super Admin tidak terpengaruh.</p>'+
-   '<div class="scroll"><table class="kt"><tr><th>Level</th><th>Nonaktifkan tombol Ubah</th><th>Nonaktifkan tombol Hapus</th></tr>'+
-   [["tendik_prodi","Tendik Prodi"],["tendik_fak","Tendik Fak."]].map(function(l){
-     return '<tr><td><b>'+l[1]+'</b></td>'+
-      '<td><label class="kfas"><input type="checkbox" '+(k[l[0]].ubah?"checked":"")+' onchange="K.w.kunci.'+l[0]+'.ubah=this.checked"> Nonaktif</label></td>'+
-      '<td><label class="kfas"><input type="checkbox" '+(k[l[0]].hapus?"checked":"")+' onchange="K.w.kunci.'+l[0]+'.hapus=this.checked"> Nonaktif</label></td></tr>'}).join("")+
-   '</table></div><p style="color:var(--mut);font-size:12px;margin-top:8px">Akun yang sedang login mengikuti perubahan ini paling lambat setelah data disegarkan otomatis (±5 menit); penolakan oleh server berlaku seketika.</p>'+
-   '<div id="kerr"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" onclick="kSimpan(\'kunci\')">Simpan perubahan</button></div>';
 }
 function kProdi(){kGrid("prodi",[{k:"nama",l:"Program studi"}],"Urutan baris = urutan pilihan Program Studi di seluruh aplikasi (atur dengan ▲▼). Program studi yang masih dipakai jadwal tidak dapat dihapus. Data ini tersimpan di sheet \"Prodi\".",{prodi:{nama:""}},true)}
 /* ---- Dosen: data lengkap + filter ---- */
@@ -607,14 +596,14 @@ function kPengguna(){
   $("kbody").innerHTML='<div id="kul">Memuat pengguna…</div><h2 id="kuj" style="margin-top:18px"></h2><div class="f2"><div><label>Email (username)</label><input id="ku_e" type="email" autocapitalize="none"></div><div><label>Nama</label><input id="ku_n"></div>'+
    '<div><label>Level</label><select id="ku_l" onchange="kuPreset()">'+LEVELS.map(function(l){return '<option value="'+l[0]+'">'+esc(l[1])+'</option>'}).join("")+'</select></div><div><label>Prodi terkunci (wajib untuk Tendik Prodi &amp; Ketua/Sekretaris Prodi; opsional untuk Admin; kosong = semua prodi)</label><select id="ku_p"><option value="">— semua prodi —</option>'+S.d.prodiList.map(function(p){return '<option value="'+esc(p)+'">'+esc(pLabel(p))+'</option>'}).join("")+'</select></div>'+
    '<div class="w"><label>Password (kosong = tidak diubah; minimal 6 karakter)</label><input id="ku_w" type="password" autocomplete="new-password"></div>'+
-   '<div class="w"><label>Hak akses / fasilitas</label><div class="kfas">'+FAS.map(function(f){return '<label><input type="checkbox" class="kf" value="'+f[0]+'"> '+f[1]+'</label>'}).join("")+'</div><small style="color:var(--mut)">Hak bawaan mengikuti level dan dapat diubah per pengguna. Dekanat &amp; Viewer hanya dapat melihat data. Super Admin selalu memiliki semua hak dan satu-satunya yang dapat membuka menu Konfigurasi Data.</small></div></div>'+
+   '<div class="w"><label>Hak akses / fasilitas (centang = AKTIF, hapus centang = NON AKTIF)</label><div class="kfas">'+FAS.map(function(f){return '<label><input type="checkbox" class="kf" value="'+f[0]+'"> '+f[1]+'</label>'}).join("")+'</div><small style="color:var(--mut)">Hak bawaan mengikuti level dan dapat diubah per pengguna. Dekanat &amp; Viewer hanya dapat melihat data. Super Admin selalu memiliki semua hak dan satu-satunya yang dapat membuka menu Konfigurasi Data.</small></div></div>'+
    '<div id="kerr"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="kus" onclick="kuSimpan()"></button><button class="btn" id="kub" onclick="kuBatal()">Batal edit</button></div>';
   kuBatal();
   post({action:"cfgUsers"}).then(function(r){if(r.ok){K.u=r.data;kuList()}else $("kul").textContent=r.error}).catch(function(){$("kul").textContent="Gagal memuat pengguna."});
 }
 function kuList(){
   $("kul").innerHTML='<div class="scroll"><table class="kt"><tr><th>Email</th><th>Nama</th><th>Level</th><th>Prodi</th><th>Hak akses</th><th></th></tr>'+K.u.map(function(u){
-    return '<tr><td>'+esc(u.email)+'</td><td>'+esc(u.nama)+'</td><td><span class="tag">'+esc(lvLabel(u.level))+'</span></td><td>'+esc(u.prodi?pLabel(u.prodi):"semua")+'</td><td>'+esc(u.level==="super_admin"?"semua":(u.fas.join(", ")||"hanya lihat"))+'</td><td><button class="btn" onclick="kuEdit(\''+esc(u.email)+'\')">Ubah</button> <button class="btn d" onclick="kuHapus(\''+esc(u.email)+'\')">Hapus</button></td></tr>'}).join("")+'</table></div>';
+    return '<tr><td>'+esc(u.email)+'</td><td>'+esc(u.nama)+'</td><td><span class="tag">'+esc(lvLabel(u.level))+'</span></td><td>'+esc(u.prodi?pLabel(u.prodi):"semua")+'</td><td>'+esc(kuHak(u))+'</td><td><button class="btn" onclick="kuEdit(\''+esc(u.email)+'\')">Ubah</button> <button class="btn d" onclick="kuHapus(\''+esc(u.email)+'\')">Hapus</button></td></tr>'}).join("")+'</table></div>';
 }
 function kuPreset(){var l=$("ku_l").value,d=FAS_DEF[l]||[],ro=LV_BACA.indexOf(l)>-1;[].forEach.call(document.querySelectorAll(".kf"),function(c){c.checked=d.indexOf(c.value)>-1;c.disabled=ro})}
 function kuBatal(){$("ku_e").value=$("ku_n").value=$("ku_w").value="";$("ku_e").readOnly=false;$("ku_l").value="admin";$("ku_p").value="";kuPreset();

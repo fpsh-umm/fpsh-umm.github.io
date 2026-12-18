@@ -118,7 +118,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:24px}footer 
   <section id="v-ruang" class="hide"></section>
   <section id="v-penjadwalan" class="hide"></section>
   <section id="v-konfigurasi" class="hide"></section>
-  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></footer>
+  <footer><span id="upd"></span> · <a onclick="muat(true)">Segarkan data</a><div class="copy">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></footer>
 </main>
 <div id="modal"></div>
 <div id="tip" class="tip hide" role="tooltip"></div>
@@ -132,7 +132,7 @@ var CONFIG = {
 /* ================================================================ */
 var DEMO = CONFIG.SCRIPT_URL.indexOf("PASTE_") === 0;
 var HARI_JS = ["Minggu","Senin","Selasa","Rabu","Kamis","Jum'at","Sabtu"];
-var S = { d:null, user:null, token:null, tab:"ringkasan", ta:"", sem:"Ganjil", prodi:"", hari:"", q:"", rhari:"Senin" };
+var S = { d:null, user:null, token:null, tab:"ringkasan", ta:"", sem:"Ganjil", prodi:"", hari:"", smt:"", q:"", rhari:"Senin" };
 var $ = function(i){return document.getElementById(i)};
 var esc = function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var PAL = ["#278da3","#b4232a","#12805c","#8a4fbf","#c26a0a","#3f5f2f","#a02e6d"];
@@ -211,7 +211,7 @@ function jam(ke){return S.d.jam.filter(function(j){return j.ke===ke})[0]}
 function waktu(r){var a=jam(r.mulai),b=jam(r.selesai);return a&&b?[a.waktu.split(" - ")[0],b.waktu.split(" - ")[1]]:["?","?"]}
 function aktif(r){return r.ta===S.ta && r.sem===S.sem}
 function daftar(){return S.d.jadwal.filter(function(r){
-  return aktif(r)&&(!S.prodi||r.prodi===S.prodi)&&(!S.hari||r.hari===S.hari)&&
+  return aktif(r)&&(!S.prodi||r.prodi===S.prodi)&&(!S.hari||r.hari===S.hari)&&(!S.smt||String(r.smt)===S.smt)&&
    (!S.q||(r.mk+" "+r.dosen.join(" ")+" "+r.ruang+" "+r.kelas).toLowerCase().indexOf(S.q.toLowerCase())>-1)})}
 function berlangsung(r){
   var n=new Date(); if(HARI_JS[n.getDay()]!==r.hari) return false; var w=waktu(r), m=n.getHours()*60+n.getMinutes();
@@ -262,9 +262,11 @@ function rowHtml(r){
   '<div><div class="mk">'+esc(r.mk)+(lv?' <span class="tag ok">Berlangsung</span>':"")+'</div><div class="meta"><span>'+esc(pLabel(r.prodi))+(r.smt?" · Smt "+r.smt:"")+(r.kelas?" · Kelas "+esc(r.kelas):"")+'</span><span>'+esc(r.dosen.join(", ")||"Dosen belum ditentukan")+'</span><span class="tag">Ruang '+esc(r.ruang)+'</span></div></div>'+
   ((bisaEdit(r,"ubah")||bisaEdit(r,"hapus"))?'<div class="acts">'+(bisaEdit(r,"ubah")?'<button class="btn" onclick="bukaForm(\''+r.id+'\')">Ubah</button>':"")+(bisaEdit(r,"hapus")?'<button class="btn d" onclick="hapus(\''+r.id+'\')">Hapus</button>':"")+'</div>':"")+'</div>';
 }
+/* daftar semester (Semester Ke-) yang ada pada jadwal periode terpilih, terurut angka */
+function smtList(){var m={};S.d.jadwal.filter(aktif).forEach(function(r){if(Number(r.smt)>0)m[String(r.smt)]=1});if(S.smt)m[S.smt]=1;return Object.keys(m).sort(function(a,b){return a-b})}
 function vJadwal(){
   var opt=function(a,v,all,lab){return '<option value="">'+all+'</option>'+a.map(function(x){return '<option value="'+esc(x)+'" '+(x===v?"selected":"")+'>'+esc(lab?lab(x):x)+'</option>'}).join("")};
-  var l=daftar(), h='<div class="tool"><select onchange="S.prodi=this.value;vJadwal()">'+opt(S.d.prodiList,S.prodi,"Semua program studi",pLabel)+'</select><select onchange="S.hari=this.value;vJadwal()">'+opt(S.d.hari,S.hari,"Semua hari")+'</select>'+
+  var l=daftar(), h='<div class="tool"><select onchange="S.prodi=this.value;vJadwal()">'+opt(S.d.prodiList,S.prodi,"Semua program studi",pLabel)+'</select><select onchange="S.hari=this.value;vJadwal()">'+opt(S.d.hari,S.hari,"Semua hari")+'</select><select onchange="S.smt=this.value;vJadwal()">'+opt(smtList(),S.smt,"Semua semester",function(x){return "Semester "+x})+'</select>'+
    '<input class="grow" id="q" placeholder="Cari mata kuliah, dosen, ruang…" value="'+esc(S.q)+'" oninput="S.q=this.value;cari()">'+(adminTambah()?'<button class="btn p" onclick="bukaForm()">Penjadwalan Manual'+(prioAktif().length?' ('+prioAktif().length+' prioritas)':"")+'</button>':"")+(bisaUnduhJadwal()?'<button class="btn" onclick="pjUnduhHasil()">Unduh jadwal (.xlsx)</button>':"")+'</div><div id="list"></div>';
   $("v-jadwal").innerHTML=prioCard()+h; cari();
 }
@@ -365,7 +367,7 @@ $("btnLogin").onclick=function(){
    '<h2 class="lt">Penjadwalan Perkuliahan</h2><div class="ls">FPSH - Universitas Muhammadiyah Malang</div>'+
    '<div class="ll">Alamat Email</div><div class="inw">'+ic('<path d="M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1zm19 3.7V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8.7l9.5 5.9a1 1 0 0 0 1 0L22 8.7z"/>')+'<input id="em" type="email" placeholder="user@umm.ac.id" autocomplete="username" autocapitalize="none"></div>'+
    '<div class="ll">Password</div><div class="inw">'+ic('<path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/>')+'<input id="pw" type="password" placeholder="********" autocomplete="current-password"></div>'+
-   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi Pembelajaran &amp; Praktik Pendidikan FPSH UMM</div></div></div>';
+   '<div id="le"></div><button class="lbtn" id="go">Login &rarr;</button>'+(DEMO?'<p style="color:var(--mut);margin-top:12px;font-size:12px;text-align:center">Demo: admin@example.com / demo</p>':"")+'<div class="copy" style="margin-top:16px">© 2026. Pusat Inovasi &amp; Praktik Pembelajaran - Education FPSH UMM</div></div></div>';
   $("em").focus();
   [$("em"),$("pw")].forEach(function(el){el.onkeydown=function(e){if(e.key==="Enter")$("go").click()}});
   $("go").onclick=function(){this.disabled=true;post({action:"login",email:$("em").value,password:$("pw").value}).then(function(r){

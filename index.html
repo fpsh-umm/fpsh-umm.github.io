@@ -80,6 +80,8 @@ table.kt{min-width:0}.kt th,.kt td{height:auto;padding:4px;text-align:left}.kt i
 .toast.proses{display:flex;align-items:center;gap:10px;background:var(--navy);border:1px solid rgba(255,255,255,.18)}
 .toast.proses::before{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* masa perkuliahan */
+.masa{display:flex;gap:10px;flex-wrap:wrap}.mp{flex:1 1 200px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:2px}.mp small{color:var(--mut);font-weight:700}.mp.on{border-color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
 @keyframes naik{from{transform:translateY(0)}to{transform:translateY(-50%)}}.marq{height:330px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}.marq-in{animation:naik var(--dur,40s) linear infinite;will-change:transform}.marq:hover .marq-in{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.marq{overflow:auto;-webkit-mask-image:none;mask-image:none}.marq-in{animation:none}.marq-dup{display:none}}@media print{.marq{height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none}.marq-in{animation:none}.marq-dup{display:none}}
 /* identitas pengguna */
 .hid{text-align:right;font-size:12px;line-height:1.3;max-width:340px;align-self:center}.hid b{display:block;font-size:13px}.hid span{opacity:.8}
@@ -213,7 +215,29 @@ function aktif(r){return r.ta===S.ta && r.sem===S.sem}
 function daftar(){return S.d.jadwal.filter(function(r){
   return aktif(r)&&(!S.prodi||r.prodi===S.prodi)&&(!S.hari||r.hari===S.hari)&&(!S.smt||String(r.smt)===S.smt)&&
    (!S.q||(r.mk+" "+r.dosen.join(" ")+" "+r.ruang+" "+r.kelas).toLowerCase().indexOf(S.q.toLowerCase())>-1)})}
+/* ---- Masa perkuliahan / UTS / UAS (Konfigurasi Data > Tahun Akademik dan Semester) ---- */
+function tglParse(x){var p=String(x||"").split("-");return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null}
+function tglFmt(x){var d=tglParse(x);return d?d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"-"}
+function masaCfg(){var m=(S.d&&S.d.config&&S.d.config.masa_perkuliahan)||{};return m[S.ta+"|"+S.sem]||null}
+/* jenis: 'belum' (tanggal belum diatur), 'kuliah', 'uts', 'uas', 'sebelum', 'sesudah' */
+function masaStatus(){
+  var c=masaCfg(); if(!c||!c.kuliah) return {jenis:"belum",c:c};
+  var n=new Date(); n.setHours(0,0,0,0);
+  var di=function(a){if(!a)return false;var s=tglParse(a[0]),e=tglParse(a[1]);return s&&e&&n>=s&&n<=e};
+  var k0=tglParse(c.kuliah[0]), k1=tglParse(c.kuliah[1]);
+  if(di(c.uts)) return {jenis:"uts",c:c};
+  if(di(c.uas)) return {jenis:"uas",c:c};
+  if(di(c.kuliah)) return {jenis:"kuliah",c:c,minggu:Math.floor((n-k0)/604800000)+1};
+  return {jenis:n<k0?"sebelum":"sesudah",c:c};
+}
+function masaCard(){
+  var st=masaStatus(); if(st.jenis==="belum"&&!st.c) return "";
+  var c=st.c||{}, info={kuliah:"Hari ini masuk <b>masa perkuliahan</b>"+(st.minggu?" (minggu ke-"+st.minggu+")":""),uts:"Hari ini masuk <b>masa UTS</b>, kuliah reguler dijeda",uas:"Hari ini masuk <b>masa UAS</b>, kuliah reguler dijeda",sebelum:"Perkuliahan <b>belum dimulai</b>",sesudah:"Masa perkuliahan <b>sudah berakhir</b>",belum:"Tanggal masa perkuliahan belum diatur"}[st.jenis];
+  var pil=function(j,judul){var a=c[j]; if(!a) return ""; return '<div class="mp'+(st.jenis===j?" on":"")+'"><small>'+judul+'</small><b>'+tglFmt(a[0])+' – '+tglFmt(a[1])+'</b></div>'};
+  return '<div class="card" style="margin-bottom:14px"><h2>Masa Perkuliahan</h2><p style="margin:0 0 10px;color:var(--mut)">'+info+'</p><div class="masa">'+pil("kuliah","Perkuliahan")+pil("uts","UTS")+pil("uas","UAS")+'</div></div>';
+}
 function berlangsung(r){
+  var ms=masaStatus(); if(ms.jenis!=="belum"&&ms.jenis!=="kuliah") return false;   /* di luar masa kuliah, saat UTS/UAS: tidak ada "Berlangsung" */
   var n=new Date(); if(HARI_JS[n.getDay()]!==r.hari) return false; var w=waktu(r), m=n.getHours()*60+n.getMinutes();
   var f=function(t){var p=t.split(":");return p[0]*60+ +p[1]}; return w[0]!=="?"&&m>=f(w[0])&&m<=f(w[1]);
 }
@@ -252,7 +276,7 @@ function vRingkasan(){
   $("v-ringkasan").innerHTML=(pn?'<div class="banner"><b>'+pn+' mata kuliah belum terjadwal</b> karena tidak bisa disebar otomatis. <a style="cursor:pointer;font-weight:700;text-decoration:underline" onclick="S.tab=\'jadwal\';render()">Jadwalkan secara manual (prioritas)</a></div>':"")+'<div class="grid stats">'+
    [["Sesi terjadwal",j.length],["Program studi",Object.keys(pr).length],["Dosen mengajar",Object.keys(load).length],["Ruang terpakai",new Set(j.map(function(r){return r.ruang})).size]]
    .map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><strong>'+s[1]+'</strong></div>'}).join("")+'</div>'+
-   (live.length?'<div class="card" style="margin-bottom:14px"><h2><span class="tag ok">Sedang berlangsung</span></h2>'+live.map(rowHtml).join("")+'</div>':"")+
+   masaCard()+(live.length?'<div class="card" style="margin-bottom:14px"><h2><span class="tag ok">Sedang berlangsung</span></h2>'+live.map(rowHtml).join("")+'</div>':"")+
    '<div class="grid two"><div class="card"><h2>Sesi per hari</h2>'+hari.map(function(h){return '<div class="bar"><span>'+esc(h)+'</span><div><i style="width:'+(per[h]/mx*100)+'%"></i></div><b>'+(per[h]||0)+'</b></div>'}).join("")+'</div>'+
    '<div class="card"><h2>Beban Mengajar Dosen</h2>'+(top.length?(function(){var baris=top.map(function(d,i){return '<div class="bar" style="grid-template-columns:1fr 50px"><span>'+(i+1)+'. '+esc(d)+'</span><b>'+load[d]+' JS</b></div>'}).join("");var gerak=top.length>8;return gerak?'<div class="marq" title="Arahkan kursor untuk menjeda"><div class="marq-in" style="--dur:'+Math.max(20,top.length*2.2)+'s"><div>'+baris+'</div><div class="marq-dup" aria-hidden="true">'+baris+'</div></div></div>':baris})():'<div class="empty">Belum ada data.</div>')+'</div></div>';
 }
@@ -493,7 +517,7 @@ function kSalin(){
     proteksi:S.d.proteksi.map(function(x){return{mk:x.mk,prodi:x.prodi,hari:x.hari,sesi:x.sesi}}),
     dosen:null, /* dimuat dari server saat tab Dosen dibuka (data pribadi hanya untuk Super Admin) */
     prodi:(S.d.prodi||S.d.prodiList.map(function(p){return{nama:p}})).map(function(p){return{nama:p.nama}}),
-    ta:{list:lst.length?lst:[S.ta],aktif:(c.ta_aktif||[])[0]||lst[0]||S.ta,sem:g.genap?"Genap":"Ganjil"} };
+    ta:{list:lst.length?lst:[S.ta],aktif:(c.ta_aktif||[])[0]||lst[0]||S.ta,sem:g.genap?"Genap":"Ganjil",masa:JSON.parse(JSON.stringify(c.masa_perkuliahan||{}))} };
 }
 function vKonfigurasi(){
   if(!K.w) kSalin();
@@ -526,7 +550,7 @@ function kSimpan(n){
     prodi:function(){return w.prodi.map(function(r){return{nama:r.nama}})},
     ruang:function(){return w.ruang},
     proteksi:function(){return w.proteksi},
-    ta:function(){return{list:w.ta.list,aktif:w.ta.aktif,semester:w.ta.sem}}}[n]();
+    ta:function(){return{list:w.ta.list,aktif:w.ta.aktif,semester:w.ta.sem,masa:w.ta.masa}}}[n]();
   post({action:"cfgSave",tabel:n,data:data}).then(function(r){
     if(r.ok){toast("Konfigurasi tersimpan");K.w=null;muat()}else kErr(r)}).catch(function(){kErr()});
 }
@@ -588,13 +612,22 @@ function kProteksi(){
   kGrid("proteksi",[{k:"mk",l:"Nama proteksi (MKWK, Sholat Jum'at, …)"},{k:"prodi",l:"Prodi",t:"s",o:["SEMUA_PRODI"].concat(S.d.prodiList),lab:pLabel},{k:"hari",l:"Hari",t:"s",o:S.d.hari},{k:"sesi",l:"Sesi terproteksi (mis. 5,6)"}],
    "Jadwal yang bersinggungan dengan sesi pada hari tersebut akan ditolak.",{proteksi:{mk:"",prodi:"SEMUA_PRODI",hari:S.d.hari[0],sesi:""}});
 }
+function kMasaSet(el){var m=K.w.ta.masa,k=el.getAttribute("data-k"),j=el.getAttribute("data-j"),i=+el.getAttribute("data-i");m[k]=m[k]||{};m[k][j]=m[k][j]||["",""];m[k][j][i]=el.value}
+function kMasaHtml(){
+  var t=K.w.ta, js=[["kuliah","Perkuliahan"],["uts","UTS"],["uas","UAS"]], th='';
+  js.forEach(function(j){th+='<th>'+j[1]+' mulai</th><th>'+j[1]+' selesai</th>'});
+  var baris=t.list.filter(String).map(function(x){return ["Ganjil","Genap"].map(function(sm){
+    var k=x+"|"+sm, v=t.masa[k]||{};
+    return '<tr><td><b>'+esc(x)+'</b></td><td>'+sm+'</td>'+js.map(function(j){var a=v[j[0]]||["",""];return [0,1].map(function(i){return '<td><input type="date" style="min-width:140px" value="'+esc(a[i])+'" data-k="'+esc(k)+'" data-j="'+j[0]+'" data-i="'+i+'" onchange="kMasaSet(this)"></td>'}).join("")}).join("")+'</tr>'}).join("")}).join("");
+  return '<h2 style="margin-top:22px">Masa Perkuliahan, UTS, dan UAS</h2><p style="color:var(--mut);margin:4px 0 10px">Isi tanggal per tahun akademik dan semester (kosongkan bila belum ditetapkan). Tombol <b>Berlangsung</b> di Ringkasan dan Jadwal hanya aktif pada masa perkuliahan, dan dijeda pada rentang UTS/UAS. Bila masa perkuliahan belum diisi, status Berlangsung mengikuti hari dan jam saja. Simpan dengan tombol <b>Simpan perubahan</b> di bawah.</p><div class="scroll"><table class="kt"><tr><th>Tahun akademik</th><th>Semester</th>'+th+'</tr>'+baris+'</table></div>';
+}
 function kTA(){
   var t=K.w.ta;
   $("kbody").innerHTML='<p style="color:var(--mut);margin-bottom:10px">Pilih tahun akademik aktif (default saat aplikasi dibuka) dan semester aktif. Tahun akademik yang sudah punya jadwal tidak dapat dihapus.</p>'+
    '<div class="scroll"><table class="kt"><tr><th>Aktif</th><th>Tahun akademik (mis. 2026/2027)</th><th></th></tr>'+t.list.map(function(x,i){
      return '<tr><td><input type="radio" name="ta" style="width:auto" '+(t.aktif===x?"checked":"")+' onchange="K.w.ta.aktif=K.w.ta.list['+i+']"></td><td><input value="'+esc(x)+'" oninput="if(K.w.ta.aktif===K.w.ta.list['+i+'])K.w.ta.aktif=this.value;K.w.ta.list['+i+']=this.value"></td><td><button class="btn d" onclick="K.w.ta.list.splice('+i+',1);kRender()">Hapus</button></td></tr>'}).join("")+'</table></div>'+
    '<div style="margin-top:12px"><label>Semester aktif</label><div class="kfas"><label><input type="radio" name="sm" '+(t.sem==="Ganjil"?"checked":"")+' onchange="K.w.ta.sem=\'Ganjil\'"> Ganjil</label><label><input type="radio" name="sm" '+(t.sem==="Genap"?"checked":"")+' onchange="K.w.ta.sem=\'Genap\'"> Genap</label></div></div>'+
-   '<div id="kerr"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="K.w.ta.list.push(\'\');kRender()">+ Tambah tahun akademik</button><button class="btn p" onclick="kSimpan(\'ta\')">Simpan perubahan</button></div>';
+   kMasaHtml()+'<div id="kerr"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="K.w.ta.list.push(\'\');kRender()">+ Tambah tahun akademik</button><button class="btn p" onclick="kSimpan(\'ta\')">Simpan perubahan</button></div>';
 }
 function kPengguna(){
   $("kbody").innerHTML='<div id="kul">Memuat pengguna…</div><h2 id="kuj" style="margin-top:18px"></h2><div class="f2"><div><label>Email (username)</label><input id="ku_e" type="email" autocapitalize="none"></div><div><label>Nama</label><input id="ku_n"></div>'+

@@ -683,7 +683,7 @@
                 <div class="overflow-auto max-h-[55vh] border border-slate-200 rounded-lg">
                     <table class="mtbl w-full text-xs text-left">
                         <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] sticky top-0"><tr>
-                            <th class="p-2 w-8"></th><th class="p-2">Prodi</th><th class="p-2">Kelas</th><th class="p-2">Dosen Pengampu</th><th class="p-2 text-center">Mhs</th><th class="p-2 text-right">Aksi</th></tr></thead>
+                            <th class="p-2 w-8"></th><th class="p-2">Prodi</th><th class="p-2">Kelas</th><th class="p-2">Dosen Pengampu</th><th class="p-2 text-center">Mhs</th><th class="p-2 text-center">Monev</th><th class="p-2 text-right">Aksi</th></tr></thead>
                         <tbody id="mBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
@@ -2018,9 +2018,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 var i = all.indexOf(g);
                 return "<tr><td data-l='Pilih' class='p-2'><input type='checkbox' " + (MONEV.sel[g.key] ? "checked " : "") + "onchange='monevPilih(" + i + ",this.checked)' aria-label='Pilih kelas " + esc(g.kelas) + "'></td>" +
                     "<td data-l='Prodi' class='p-2'>" + esc(g.prodi) + "</td><td data-l='Kelas' class='p-2 font-bold'>" + esc(g.kelas) + "</td><td data-l='Dosen' class='p-2'>" + esc(g.dosen) + "</td>" +
-                    "<td data-l='Mhs' class='p-2 text-center'>" + g.mhs.length + "</td>" +
+                    "<td data-l='Mhs' class='p-2 text-center'>" + g.mhs.length + "</td><td data-l='Monev' class='p-2 text-center' data-kolom-monev></td>" +
                     "<td class='act p-2 text-right'><button onclick='monevSatu(" + i + ")' class='text-sky-700 font-semibold whitespace-nowrap'><i class='fa-solid fa-clipboard-check mr-1'></i>Cetak / Unduh</button></td></tr>";
-            }).join("") || "<tr><td colspan='6' class='p-4 text-center text-slate-400'>Belum ada kelas untuk dibuatkan instrumen monev.</td></tr>";
+            }).join("") || "<tr><td colspan='7' class='p-4 text-center text-slate-400'>Belum ada kelas untuk dibuatkan instrumen monev.</td></tr>";
             el("mInfo").textContent = tampil.length + " kelas ditampilkan";
             el("mCount").textContent = Object.keys(MONEV.sel).length;
             if (!el("mPeriode").value && !el("mPeriode").dataset.diubah) el("mPeriode").value = stRentang();
@@ -2575,9 +2575,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         renderLama();
         Array.prototype.forEach.call(el("mBody").querySelectorAll("button[onclick^='monevSatu']"), function (c) {
             var i = +c.getAttribute("onclick").match(/\d+/)[0], b = document.createElement("button");
-            b.type = "button"; b.dataset.isi = i; b.className = "text-emerald-700 font-semibold whitespace-nowrap mr-3";
+            b.type = "button"; b.dataset.isi = i; b.className = "text-emerald-700 font-semibold whitespace-nowrap";
             b.onclick = function () { buka(MONEV.all[i]); };
-            c.parentNode.insertBefore(b, c);
+            c.closest("tr").querySelector("[data-kolom-monev]").appendChild(b);
         });
         lencana();
     };

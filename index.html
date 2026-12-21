@@ -251,7 +251,7 @@ var FAS_DEF={super_admin:["tambah","ubah","hapus"],admin:["tambah","ubah","hapus
 function lvLabel(l){return LV_LABEL[l]||l}
 function terkunci(){return !!(S.user&&LV_PRODI.indexOf(S.user.level)>-1&&S.user.prodi)}
 function can(f){if(!S.user)return false;if(S.user.level==="super_admin")return true;if(LV_BACA.indexOf(S.user.level)>-1)return false;var fas=S.user.fas||FAS_DEF[S.user.level]||[];return fas.indexOf(f)>-1}
-function adminTambah(){return !!S.user&&(S.user.level==="admin"||S.user.level==="super_admin")&&can("tambah")} /* tombol + Tambah jadwal: hanya admin & super_admin */
+function adminTambah(){return !!S.user&&(S.user.level==="admin"||S.user.level==="super_admin"||(S.user.level==="tendik_prodi"&&!!S.user.prodi))&&can("tambah")} /* tombol Penjadwalan Manual: admin, super_admin, dan tendik_prodi (prodinya sendiri) */
 function bisaEdit(r,f){return can(f||"ubah")&&!(terkunci()&&r&&r.prodi!==S.user.prodi)}
 
 /* ---------- render ---------- */

@@ -511,7 +511,7 @@ var TABS = [
   { k: "panitia", t: "Panitia", l: "Alamat email panitia", ph: "user@umm.ac.id" },
   { k: "pengawas", t: "Pengawas", l: "Alamat email pengawas", ph: "user@umm.ac.id" },
   { k: "dosen", t: "Dosen", l: "Alamat email dosen", ph: "user@umm.ac.id" },
-  { k: "mahasiswa", t: "Mahasiswa", l: "Email aktif mahasiswa", ph: "email@gmail.com" }
+  { k: "mahasiswa", t: "Mahasiswa", l: "Email atau NIM", ph: "email@gmail.com atau NIM" }
 ];
 var LG = { tab: "dosen", mode: "login" };
 var IC = {
@@ -525,7 +525,7 @@ function dlgLogin() {
   LG.mode = "login"; LG.id = ""; LG.cek = null; lgRender();
 }
 function lgMode(m) { LG.mode = m; LG.id = ""; LG.cek = null; if (m === "daftar") LG.prefill = ""; lgRender(); }
-function lgTab(k) { LG.tab = k; LG.id = ""; LG.cek = null; lgRender(); }
+function lgTab(k) { LG.tab = k; LG.id = ""; LG.cek = null; if (k === "mahasiswa") LG.mode = "login"; lgRender(); }   // mahasiswa tidak perlu mendaftar
 function lgRender() {
   var D = LG.mode === "daftar", T = TABS;
   if (!T.some(function (t) { return t.k === LG.tab; })) LG.tab = "dosen";
@@ -537,12 +537,12 @@ function lgRender() {
   if (D) {
     x += '<label class="l" for="ri">' + (mhs ? "NIM" : "NIDN atau NIP") + '</label><div class="ip has-cek">' + IC.usr + '<input id="ri" inputmode="' + (mhs ? "numeric" : "text") + '" autocomplete="off" autocapitalize="none" placeholder="' + (mhs ? "Masukkan NIM" : "Masukkan NIDN atau NIP") + '" value="' + esc(LG.id || "") + '" oninput="lgReset()" required><button type="button" class="cek" onclick="lgCek()">Cek</button></div><div id="rx"></div>';
   } else {
-    x += '<label class="l" for="lu">' + t.l + '</label><div class="ip">' + IC.env + '<input id="lu" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="' + t.ph + '" value="' + esc(LG.prefill || "") + '" required></div>' +
+    x += '<label class="l" for="lu">' + t.l + '</label><div class="ip">' + IC.env + '<input id="lu" type="' + (mhs ? "text" : "email") + '" inputmode="' + (mhs ? "email" : "email") + '" autocomplete="username" autocapitalize="none" placeholder="' + t.ph + '" value="' + esc(LG.prefill || "") + '" required></div>' +
       '<label class="l" for="lp">Password</label><div class="ip">' + IC.lock + '<input id="lp" type="password" inputmode="numeric" maxlength="8" pattern="\\d{8}" autocomplete="current-password" placeholder="********" required></div>' +
       '<div class="hint">Gunakan format tanggal lahir DDMMYYYY (contoh: 02091988)</div>';
   }
   x += '<div class="err" id="le"></div><button class="big" id="rb"' + (D ? " disabled" : "") + '>' + (D ? "Daftar" : "Login →") + "</button></form>" +
-    '<button class="alt" onclick="lgMode(\'' + (D ? "login" : "daftar") + '\')">' + (D ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar") + "</button></div>";
+    (mhs ? '<div class="hint" style="margin-top:12px;text-align:center">Mahasiswa tidak perlu mendaftar. Masuk dengan email atau NIM dan password tanggal lahir.</div>' : '<button class="alt" onclick="lgMode(\'' + (D ? "login" : "daftar") + '\')">' + (D ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar") + "</button>") + "</div>";
   dlg(x, "lg");
 }
 function lgReset() { LG.cek = null; if ($("rx")) $("rx").innerHTML = ""; if ($("rb")) $("rb").disabled = true; $("le").className = "err"; $("le").textContent = ""; }

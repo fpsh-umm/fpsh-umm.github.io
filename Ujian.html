@@ -154,6 +154,19 @@ input,select{font-size:16px}.card,.b h3,.m,.t{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .dlgujian{}dialog.ujian{width:min(1200px,98vw);height:min(94vh,calc(100dvh - 16px));max-height:none;padding:14px;display:none;flex-direction:column;overflow:hidden}dialog.ujian[open]{display:flex}.ujh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.kds{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:var(--line);font-family:monospace;font-weight:700}.uji{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px;margin-bottom:8px;font-size:.88rem}.uji small{display:block;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}.ujt{font-family:Oswald,sans-serif;font-size:1.7rem;color:var(--ok)}.ujt.hab{color:var(--err)}.ujb{flex:1;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:12px}.ujs{display:flex;flex-direction:column;min-height:0}.ujs iframe{flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:10px;background:#fff}.uja{display:flex;flex-direction:column;min-height:0}.uja textarea{flex:1;resize:none;min-height:120px}@media(max-width:760px){.ujb{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}.pdfv{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#e9ebf2;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pdfv canvas{display:block;margin:0 auto 8px;background:#fff;max-width:100%}.ujbtn{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}.uja textarea{min-height:120px}.ujfoto{margin-top:8px}.ujfh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ujfh .hint{margin:0;flex:1;min-width:160px}.ujfl{display:flex;gap:8px;overflow-x:auto;padding-top:8px}.ujfl:empty{display:none}.ujfi{flex:none;width:92px;text-align:center;font-size:.78rem}.ujfi img,.ujfi .ph{display:block;width:92px;height:92px;object-fit:cover;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}.ujfi .ph{line-height:92px;color:var(--mut)}.ujfi button{border:0;background:none;color:var(--err);cursor:pointer;padding:4px}.ujpv{position:fixed;inset:0;z-index:5;background:var(--card);display:flex;flex-direction:column;gap:8px;padding:12px}.ujpv[hidden]{display:none}.ujpv .g{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.ujpv img{max-width:100%;max-height:100%;object-fit:contain}.ujpv .ujbtn{justify-content:center;position:static;border:0}@media print{dialog.ujian{display:none!important}}@media(max-width:760px){dialog.ujian{overflow:auto;padding:10px}.ujb{display:block;flex:none}.ujs{height:65dvh;margin-bottom:10px}.uja{display:block}.uja textarea{height:35dvh;min-height:180px;width:100%}.ujbtn{position:sticky;bottom:-10px;background:var(--card);padding:10px 0;border-top:1px solid var(--line);z-index:2}}
 .ut th{padding:6px 4px;border-bottom:2px solid var(--line);font-size:.78rem;color:var(--mut);text-align:center}.pw .btn.sm{margin-right:4px}
+
+/* Warna bagian kiri kartu jadwal berbeda untuk setiap Sesi */
+.card.ses-I,.card.ses-1{--sb:#dbeafe;--sg:#1d6fd8}
+:root[data-theme=dark] .card.ses-I,:root[data-theme=dark] .card.ses-1{--sb:#12335f}
+.card.ses-II,.card.ses-2{--sb:#d9f5e4;--sg:#0a8f4d}
+:root[data-theme=dark] .card.ses-II,:root[data-theme=dark] .card.ses-2{--sb:#0f3f28}
+.card.ses-III,.card.ses-3{--sb:#fdebc8;--sg:#c77700}
+:root[data-theme=dark] .card.ses-III,:root[data-theme=dark] .card.ses-3{--sb:#4a3308}
+.card.ses-IV,.card.ses-4{--sb:#ecdffc;--sg:#7b3fd1}
+:root[data-theme=dark] .card.ses-IV,:root[data-theme=dark] .card.ses-4{--sb:#35205c}
+.card.ses-V,.card.ses-5{--sb:#fcdde8;--sg:#d12f6a}
+:root[data-theme=dark] .card.ses-V,:root[data-theme=dark] .card.ses-5{--sb:#531a32}
+.card.ses-I .t,.card.ses-1 .t,.card.ses-II .t,.card.ses-2 .t,.card.ses-III .t,.card.ses-3 .t,.card.ses-IV .t,.card.ses-4 .t,.card.ses-V .t,.card.ses-5 .t{background:var(--sb);box-shadow:inset 6px 0 0 var(--sg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 </head>
 <body>
@@ -219,6 +232,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function
 // Warna tulisan Program Studi pada kartu jadwal (dicocokkan lewat kata kunci pada nama prodi).
 var PRODI_KELAS = [["pr-mat", /matematika/i], ["pr-bio", /biologi/i], ["pr-bind", /indonesia/i], ["pr-ppkn", /pancasila|kewarganegaraan|ppkn/i], ["pr-bing", /inggris/i], ["pr-pgsd", /guru sekolah dasar|pgsd/i], ["pr-kor", /kepelatihan|olahraga/i]];
 function kelasProdi(p) { for (var i = 0; i < PRODI_KELAS.length; i++) if (PRODI_KELAS[i][1].test(p || "")) return PRODI_KELAS[i][0]; return ""; }
+function sesiKelas(r) { return r.sesi ? " ses-" + String(r.sesi).toUpperCase().replace(/[^A-Z0-9]/g, "") : ""; }
 function sesiTag(r) { return r.sesi ? '<small class="sesi">Sesi ' + esc(r.sesi) + "</small>" : ""; }
 function p2(n) { return ("0" + n).slice(-2); }
 function iso(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
@@ -299,10 +313,10 @@ function gambar() {
     g[k].forEach(function (r) {
       var st = status(r, now), i = S.data.indexOf(r);
       if (pengawasMode()) { // tampilan Pengawas: hanya kapan, di mana, dan mata kuliah
-        h += '<article class="card s-' + st + (st === "Selesai" ? " selesai" : "") + '"><div class="t">' + sesiTag(r) + '<span class="num">' + esc(r.mulai) + "</span><small>s.d. " + esc(r.selesai) + '</small></div><div class="b"><div class="m"><span class="tag j">Tugas Pengawas</span><span class="tag st st-' + st + '">' + st + "</span></div><h3>" + esc(r.matkul) + '</h3><div class="m"><span>📍 ' + esc(r.ruang) + '</span></div><div class="m"><button class="btn sm" onclick="dlgHadir(' + i + ')">📋 Daftar Hadir</button><button class="btn sm" onclick="dlgBA(' + i + ')">📝 Berita Acara</button></div></div></article>';
+        h += '<article class="card s-' + st + (st === "Selesai" ? " selesai" : "") + sesiKelas(r) + '"><div class="t">' + sesiTag(r) + '<span class="num">' + esc(r.mulai) + "</span><small>s.d. " + esc(r.selesai) + '</small></div><div class="b"><div class="m"><span class="tag j">Tugas Pengawas</span><span class="tag st st-' + st + '">' + st + "</span></div><h3>" + esc(r.matkul) + '</h3><div class="m"><span>📍 ' + esc(r.ruang) + '</span></div><div class="m"><button class="btn sm" onclick="dlgHadir(' + i + ')">📋 Daftar Hadir</button><button class="btn sm" onclick="dlgBA(' + i + ')">📝 Berita Acara</button></div></div></article>';
         return;
       }
-      h += '<article class="card ' + esc(r.jenis) + (st === "Selesai" ? " selesai" : "") + " s-" + st + '"><div class="t">' + sesiTag(r) + '<span class="num">' + esc(r.mulai) + "</span><small>s.d. " + esc(r.selesai) + '</small></div><div class="b">' +
+      h += '<article class="card ' + esc(r.jenis) + (st === "Selesai" ? " selesai" : "") + " s-" + st + sesiKelas(r) + '"><div class="t">' + sesiTag(r) + '<span class="num">' + esc(r.mulai) + "</span><small>s.d. " + esc(r.selesai) + '</small></div><div class="b">' +
         '<div class="m"><span class="tag j">' + esc(r.jenis) + '</span><span class="tag st st-' + st + '">' + st + "</span>" + (r.metode ? '<span class="tag">' + esc(r.metode) + "</span>" : "") + "</div>" +
         "<h3>" + esc(r.matkul) + '</h3><div class="m"><span>👤 ' + esc(r.dosen) + "</span><span>📍 " + esc(r.ruang) + "</span></div>" +
         '<div class="m"><span class="pr ' + kelasProdi(r.prodi) + '">' + esc(r.prodi) + "</span>" + (r.kelas ? "<span>Kelas " + esc(r.kelas) + "</span>" : "") + (r.semester ? "<span>Smt " + esc(r.semester) + "</span>" : "") + "</div>" +

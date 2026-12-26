@@ -544,7 +544,7 @@ function lgRender() {
   var D = LG.mode === "daftar", T = TABS;
   if (!T.some(function (t) { return t.k === LG.tab; })) LG.tab = "dosen";
   var t = TABS.filter(function (x) { return x.k === LG.tab; })[0], mhs = LG.tab === "mahasiswa";
-  var x = '<div class="in"><button class="x" onclick="tutup()" aria-label="Tutup">✕</button><img class="logo" alt="UMM" src="' + document.querySelector(".umm").src + '"><h3>' + (D ? "Daftar Akun Ujian" : "Portal Jadwal Ujian") + '</h3><div class="sub">FPSH - Universitas Muhammadiyah Malang</div><div class="tabs">' +
+  var x = '<div class="in"><button class="x" onclick="tutup()" aria-label="Tutup">✕</button><img class="logo" alt="UMM" src="' + document.querySelector(".umm").src + '"><h3>' + (D ? "Daftar Akun Ujian" : "Portal Ujian") + '</h3><div class="sub">FPSH - Universitas Muhammadiyah Malang</div><div class="tabs">' +
     T.map(function (y) { return '<button type="button" class="' + (y.k === LG.tab ? "on" : "") + '" onclick="lgTab(\'' + y.k + '\')">' + y.t + "</button>"; }).join("") + "</div>" +
     '<form onsubmit="return ' + (D ? "doDaftar" : "doLogin") + '(event)">' +
     ''; 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jadwal Ujian — FPSH Universitas Muhammadiyah Malang</title>
+<title>Portal Ujian — FPSH Universitas Muhammadiyah Malang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -178,7 +178,7 @@ input,select{font-size:16px}.card,.b h3,.m,.t{overflow-wrap:anywhere}
 
 <header class="hero"><div class="wrap">
   <div>
-    <h1>Jadwal Ujian</h1>
+    <h1>Portal Ujian</h1>
     <p id="periode"></p>
   </div>
   <div class="cd" id="cd"></div>
@@ -513,7 +513,7 @@ function dlgTemplateSoal() {
 }
 function renderAkun() {
   var u = AUTH.user;
-  $("akun").innerHTML = u ? ((u.peran === "Dosen") ? '<button class="btn" onclick="dlgBeritaAcaraDosen(\'hadir\')" title="Daftar Hadir (PDF) ujian mata kuliah Anda">📋 Daftar Hadir</button> <button class="btn" onclick="dlgBeritaAcaraDosen(\'ba\')" title="Berita Acara (PDF) ujian mata kuliah Anda">📝 Berita Acara</button> <button class="btn" onclick="dlgTemplateSoal()" title="Unduh template soal UTS/UAS (Word), terisi otomatis dari jadwal Anda">📄 Unduh Template Soal</button>' : "") + ((u.peran === "Mahasiswa") ? '<button class="btn" onclick="dlgAbsen()">📷 Absen</button><button class="btn" onclick="dlgSoal()">📝 Ujian</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgPlgPanitia()">🚫 Pelanggaran</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgRekapBA()">📑 Rekap BA</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgCetakPanitia()">🖨 Hadir &amp; BA</button>' : "") + (u.peran === "Panitia" ? '<button class="btn" onclick="dlgTugasPengawas()">🛡️ Tugas Pengawas</button>' : "") + (u.peran === "Administrator" ? '<button class="btn" onclick="dlgSoalAdmin()">📥 Soal PDF</button>' : "") + (boleh(["Administrator", "Panitia", "Dosen"]) ? '<button class="btn" onclick="dlgPengaturan()">⚙ Pengaturan</button>' : "") + '<button class="btn" onclick="keluar()" title="Keluar">' + esc(u.nama.split(",")[0]) + ' <span class="tag">' + esc(u.peran) + "</span> ⎋</button>" : '<button class="btn" onclick="dlgLogin()">👤 Masuk</button>';
+  $("akun").innerHTML = u ? ((u.peran === "Dosen") ? '<button class="btn" onclick="dlgBeritaAcaraDosen(\'hadir\')" title="Daftar Hadir (PDF) ujian mata kuliah Anda">📋 Daftar Hadir</button> <button class="btn" onclick="dlgBeritaAcaraDosen(\'ba\')" title="Berita Acara (PDF) ujian mata kuliah Anda">📝 Berita Acara</button> <button class="btn" onclick="dlgTemplateSoal()" title="Unduh template soal UTS/UAS (Word), terisi otomatis dari jadwal Anda">📄 Unduh Template Soal</button>' : "") + ((u.peran === "Mahasiswa") ? '<button class="btn" onclick="dlgAbsen()">📷 Absen</button><button class="btn" onclick="dlgSoal()">📝 Ujian</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgSusulan()" title="Atur jadwal ujian susulan">🗓 Susulan</button> <button class="btn" onclick="dlgPlgPanitia()">🚫 Pelanggaran</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgRekapBA()">📑 Rekap BA</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgCetakPanitia()">🖨 Hadir &amp; BA</button>' : "") + (u.peran === "Panitia" ? '<button class="btn" onclick="dlgTugasPengawas()">🛡️ Tugas Pengawas</button>' : "") + (u.peran === "Administrator" ? '<button class="btn" onclick="dlgSoalAdmin()">📥 Soal PDF</button>' : "") + (boleh(["Administrator", "Panitia", "Dosen"]) ? '<button class="btn" onclick="dlgPengaturan()">⚙ Pengaturan</button>' : "") + '<button class="btn" onclick="keluar()" title="Keluar">' + esc(u.nama.split(",")[0]) + ' <span class="tag">' + esc(u.peran) + "</span> ⎋</button>" : '<button class="btn" onclick="dlgLogin()">👤 Masuk</button>';
   $("sayaWrap").hidden = !u || pengawasMode();
   if (!u || pengawasMode()) $("saya").checked = false;
   document.body.classList.toggle("modepw", pengawasMode());
@@ -553,7 +553,7 @@ function lgRender() {
   } else {
     x += '<label class="l" for="lu">' + t.l + '</label><div class="ip">' + IC.env + '<input id="lu" type="' + (mhs || LG.tab === "dosen" ? "text" : "email") + '" inputmode="' + (mhs ? "email" : "email") + '" autocomplete="username" autocapitalize="none" placeholder="' + t.ph + '" value="' + esc(LG.prefill || "") + '" required></div>' +
       '<label class="l" for="lp">Password</label><div class="ip">' + IC.lock + '<input id="lp" type="password" inputmode="numeric" maxlength="8" pattern="\\d{8}" autocomplete="current-password" placeholder="********" required></div>' +
-      '<div class="hint">Gunakan format tanggal lahir DDMMYYYY (contoh: 02091988)</div>';
+      '<div class="hint">Gunakan format tanggal lahir DDMMYYYY (contoh: 01011990)</div>';
   }
   x += '<div class="err" id="le"></div><button class="big" id="rb"' + (D ? " disabled" : "") + '>' + (D ? "Daftar" : "Login →") + "</button></form>" +
     (LG.tab === "panitia" ? "" : mhs || LG.tab === "dosen" ? '<div class="hint" style="margin-top:12px;text-align:center">' + (mhs ? "Mahasiswa" : "Dosen") + ' tidak perlu mendaftar. Masuk dengan ' + (mhs ? "NIM" : "email, NIP, atau NIDN") + ' dan password tanggal lahir.</div>' : '<button class="alt" onclick="lgMode(\'' + (D ? "login" : "daftar") + '\')">' + (D ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar") + "</button>") + "</div>";
@@ -569,7 +569,7 @@ async function lgCek() {
     if ($("ri").value.trim() !== id) return;
     LG.cek = j; $("le").textContent = "";
     var h = '<div class="found"><b>' + esc(j.nama) + "</b>" + (j.unit ? esc(j.unit) + "<br>" : "") + "Email login: " + esc(j.email) + "</div>" +
-      '<label class="l" for="lp">Password (tanggal lahir)</label><div class="ip">' + IC.lock + '<input id="lp" type="password" inputmode="numeric" maxlength="8" pattern="\\d{8}" autocomplete="new-password" placeholder="********" required></div><div class="hint">Format DDMMYYYY (contoh: 02091988)</div>';
+      '<label class="l" for="lp">Password (tanggal lahir)</label><div class="ip">' + IC.lock + '<input id="lp" type="password" inputmode="numeric" maxlength="8" pattern="\\d{8}" autocomplete="new-password" placeholder="********" required></div><div class="hint">Format DDMMYYYY (contoh: 01011990)</div>';
     $("rx").innerHTML = h; $("rb").disabled = false; $("lp").focus();
   } catch (x) { $("le").textContent = x.message; }
 }
@@ -706,7 +706,7 @@ function gambarBerkas() {
     return '<div class="pw"><div class="pt"><b>' + esc(r.matkul) + "</b> · " + esc(r.jenis) + " · Kelas " + esc(r.kelas) + " · " + esc(r.prodi) + "<br><span>" + fmtT(r.tanggal) + " · " + esc(r.mulai) + "–" + esc(r.selesai) + '</span> <button type="button" class="btn sm" onclick="dlgJawaban(' + r.baris + ')">📋 Lihat Jawaban</button> <button type="button" class="btn sm" onclick="unduhTemplateSoalBaris(' + r.baris + ')">📄 Template Soal</button></div>' +
       ["soal", "kunci"].map(function (j) {
         var f = BK.filter(function (x) { return x.kunci === r.kunci && x.jenis === j; })[0];
-        return '<div class="bk"><b style="min-width:100px">' + (j === "soal" ? "Soal (PDF)" : "Kunci / Jawaban") + '</b><span class="st2" id="bs_' + r.baris + j + '">' + (f ? "✓ " + esc(f.namaFile) + " (" + ukr(f.ukuran) + ") · " + esc(f.diunggah) + (j === "soal" && f.kode ? " · Kode Soal: <b>" + esc(f.kode) + "</b>" : "") : j === "kunci" ? "Under Construction" : "Belum diunggah") + "</span>" +
+        return '<div class="bk"><b style="min-width:100px">' + (j === "soal" ? "Soal (PDF)" : "Kunci / Jawaban") + '</b><span class="st2" id="bs_' + r.baris + j + '">' + (f ? "✓ " + esc(f.namaFile) + " (" + ukr(f.ukuran) + ") · " + esc(f.diunggah) + (j === "soal" && f.kode ? " · Kode Soal: <b>" + esc(f.kode) + "</b>" : "") : j === "kunci" ? "Under Construction" : r.soalAsal ? "Memakai soal ujian asli" : "Belum diunggah") + "</span>" +
           '<label class="btn sm"' + (j === "kunci" ? ' style="display:none"' : "") + '>' + (f ? "Ganti" : "Unggah") + '<input type="file" hidden accept="' + (j === "soal" ? ".pdf" : ".pdf,.doc,.docx,.xls,.xlsx,.zip") + '" onchange="unggah(this,' + r.baris + ',\'' + j + '\')"></label>' +
           (f ? ' <button type="button" class="btn sm" onclick="hapusBerkas(' + r.baris + ',\'' + j + '\')">Hapus</button>' : "") + "</div>";
       }).join("") + "</div>";
@@ -741,7 +741,7 @@ function tabelUser(d) {
 async function muatUser() { try { tabelUser((await post({ aksi: "daftarPengguna" })).data); } catch (x) { $("pu").textContent = x.message; } }
 function batalEdit() {
   $("uf").reset(); $("uu").readOnly = false; $("ue").textContent = ""; $("ubt").hidden = true;
-  $("uj").textContent = "Tambah pengguna"; $("usv").textContent = "Tambah"; $("uw").required = true; $("uw").placeholder = "8 digit, mis. 02091988";
+  $("uj").textContent = "Tambah pengguna"; $("usv").textContent = "Tambah"; $("uw").required = true; $("uw").placeholder = "8 digit, mis. 01011990";
 }
 function editUser(un) {
   var u = UDATA.filter(function (x) { return x.username === un; })[0]; if (!u) return;
@@ -818,7 +818,7 @@ function gambarHadir() {
   $("hdb").innerHTML = '<table class="ut"><tr><th>No</th><th style="text-align:left">NIM</th><th style="text-align:left">Nama</th><th>Status</th><th>Waktu</th><th></th></tr>' +
     (d.peserta.length ? d.peserta.map(function (p, k) {
       return "<tr><td>" + (k + 1) + "</td><td>" + esc(p.nim) + "</td><td>" + esc(p.nama) + '</td><td><select class="f" style="min-width:120px;flex:none;width:auto;height:36px;padding:0 34px 0 10px" onchange="setHadir(\'' + esc(p.nim) + '\',this.value)">' +
-        opt("", "Tidak hadir", p.status) + opt("Hadir", "Hadir", p.status) + opt("Izin", "Izin", p.status) + opt("Sakit", "Sakit", p.status) + "</select></td><td>" + esc(p.waktu ? p.waktu.slice(11, 16) + (p.via === "QR" ? " · QR" : "") : "") + "</td><td>" + (p.plg ? '<span class="hint" style="margin:0">🚫 Dinonaktifkan</span>' : '<button class="btn sm" onclick="dlgNonaktif(\'' + esc(p.nim) + '\',\'pw\')">🚫 Nonaktifkan</button>') + "</td></tr>";
+        opt("", "Tidak hadir", p.status) + opt("Hadir", "Hadir", p.status) + opt("Izin", "Izin", p.status) + opt("Sakit", "Sakit", p.status) + "</select></td><td>" + esc(p.waktu ? p.waktu.slice(11, 16) + (p.via === "QR" ? " · QR" : "") : "") + "</td><td>" + (p.susulan ? '<span class="hint" style="margin:0">🗓 Susulan ' + esc(fmtT(p.susulan)) + '</span> ' : '') + (p.plg ? '<span class="hint" style="margin:0">🚫 Dinonaktifkan</span>' : '<button class="btn sm" onclick="dlgNonaktif(\'' + esc(p.nim) + '\',\'pw\')">🚫 Nonaktifkan</button>') + "</td></tr>";
     }).join("") : '<tr><td colspan="6">Belum ada peserta pada sheet Peserta_Mk untuk mata kuliah dan kelas ini. Pastikan penulisan Mata Kuliah dan Kelas di sheet Ujian sama dengan di sheet Peserta_Mk.</td></tr>') + "</table>";
 }
 async function setHadir(nim, st) {
@@ -982,6 +982,92 @@ async function bukaPlgJadwal(i) {
   } catch (x) { $("plx").innerHTML = '<div class="err">' + esc(x.message) + '</div><button class="btn" onclick="tutup()">Tutup</button>'; }
 }
 
+// ----- Panitia: Ujian Susulan -----
+var SU = { list: [], alasan: [], form: null, peserta: [] };
+var susNamaMk = function (r) { return esc(r.matkul) + " · Kelas " + esc(r.kelas) + " · " + esc(r.prodi); };
+async function dlgSusulan() {
+  stopHd();
+  dlg('<h3>🗓 Ujian Susulan</h3><div id="sux">Memuat…</div>', "wide");
+  try { var j = await post({ aksi: "daftarSusulan" }); SU.list = j.data; SU.alasan = j.alasan; gambarSusulan(); }
+  catch (x) { if ($("sux")) $("sux").innerHTML = '<div class="err">' + esc(x.message) + '</div><button class="btn" onclick="tutup()">Tutup</button>'; }
+}
+function gambarSusulan() {
+  if (!$("sux")) return;
+  $("sux").innerHTML = '<div class="hint" style="margin:0 0 10px">Untuk mahasiswa yang tidak atau belum bisa ujian sesuai jadwal. Soal, absen QR, Daftar Hadir, dan Berita Acara susulan terpisah dari jadwal asli.</div>' +
+    '<div style="margin-bottom:10px"><button class="btn pri" onclick="formSusulan()">＋ Buat jadwal susulan</button></div>' +
+    (SU.list.length ? SU.list.map(function (r, k) {
+      return '<div class="pw"><div class="pt"><b>' + susNamaMk(r) + "</b><br><span>" + hariTgl(r.tanggal) + " · " + esc(r.mulai) + "–" + esc(r.selesai) + " · " + esc(r.ruang) + " · Dosen: " + esc(r.dosen) + "<br>Alasan: " + esc(r.alasan) + (r.ket ? " — " + esc(r.ket) : "") + " · " + (r.pakaiSoal ? "Soal ujian asli" : "Soal khusus (diunggah Dosen)") + "</span></div>" +
+        "<details style=\"margin-bottom:8px\"><summary>" + r.peserta.length + " mahasiswa</summary>" + r.peserta.map(function (p, n) { return "<div>" + (n + 1) + ". " + esc(p.nim) + " — " + esc(p.nama) + "</div>"; }).join("") + "</details>" +
+        (r.terkunci ? '<div class="hint" style="margin:0">Sudah berjalan, tidak dapat diubah.</div>' : '<button class="btn sm" onclick="formSusulan(' + k + ')">Ubah</button> <button class="btn sm" onclick="hapusSusulan(' + k + ')">Hapus</button>') + "</div>";
+    }).join("") : '<div class="hint">Belum ada jadwal susulan.</div>') +
+    '<div class="hint">Pengawas susulan ditentukan di ⚙ Pengaturan → Plotting Pengawas.</div><button class="btn" onclick="tutup()">Tutup</button>';
+}
+function formSusulan(k) {
+  var r = k === undefined ? null : SU.list[k];
+  SU.form = r; SU.peserta = [];
+  var opsi = SU.alasan.map(function (a) { return "<option" + (r && r.alasan === a ? " selected" : "") + ">" + esc(a) + "</option>"; }).join("");
+  var v = function (x) { return r ? esc(r[x]) : ""; };
+  $("sux").innerHTML = (r ? '<div class="pw"><div class="pt"><b>' + susNamaMk(r) + "</b></div></div>" :
+      '<label class="fld">Cari jadwal asli<input class="f" id="suq" placeholder="Mata kuliah, dosen, kelas, prodi…" oninput="opsiAsal()"></label><label class="fld">Jadwal asli<select class="f" id="sua" onchange="muatCalon()"></select></label>') +
+    '<div class="g2"><label class="fld">Tanggal susulan<input class="f" type="date" id="sut" min="' + tglIni() + '" value="' + v("tanggal") + '"></label><label class="fld">Ruang<input class="f" id="sur" value="' + v("ruang") + '"></label>' +
+    '<label class="fld">Jam mulai<input class="f" type="time" id="sum" value="' + v("mulai") + '"></label><label class="fld">Jam selesai<input class="f" type="time" id="sus" value="' + v("selesai") + '"></label></div>' +
+    '<label class="fld">Alasan<select class="f" id="sul">' + opsi + '</select></label><label class="fld">Keterangan (boleh kosong)<input class="f" id="suk" maxlength="100" value="' + v("ket") + '"></label>' +
+    '<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px"><input type="checkbox" id="suso"' + (r && r.pakaiSoal ? " checked" : "") + '><span>Pakai soal ujian asli<br><span class="hint" style="margin:0">Bila tidak dicentang, Dosen mengunggah soal khusus susulan.</span></span></label>' +
+    '<div id="sup"></div><div class="err" id="sue" style="white-space:pre-line"></div>' +
+    '<div style="margin-top:10px"><button class="btn pri" id="sub" onclick="simpanSusulan()">Simpan</button> <button class="btn" onclick="gambarSusulan()">← Kembali</button></div>';
+  if (r) muatCalon(); else opsiAsal();
+}
+function opsiAsal() {
+  var q = $("suq").value.trim().toLowerCase(), lama = $("sua").value;
+  var rows = S.data.filter(function (r) { return r.kunci && !r.susulan && (!q || [r.matkul, r.dosen, r.kelas, r.prodi, fmtT(r.tanggal)].join(" ").toLowerCase().indexOf(q) >= 0); });
+  $("sua").innerHTML = '<option value="">— Pilih jadwal (' + rows.length + ") —</option>" + rows.map(function (r) { return '<option value="' + esc(r.kunci) + '">' + esc(r.matkul + " · Kelas " + r.kelas + " · " + r.prodi + " · " + fmtT(r.tanggal) + " " + r.mulai) + "</option>"; }).join("");
+  $("sua").value = lama; if ($("sua").selectedIndex < 0) $("sua").selectedIndex = 0;
+  if ($("sua").value !== lama) muatCalon();
+}
+function susKunciAsal() { return SU.form ? SU.form.asalKunci : $("sua").value; }
+async function muatCalon() {
+  var k = susKunciAsal(), x = $("sup"); if (!x) return;
+  SU.peserta = [];
+  if (!k) { x.innerHTML = ""; return; }
+  x.innerHTML = "Memuat peserta…";
+  try {
+    var j = await post({ aksi: "calonSusulan", kunci: k, sid: SU.form ? SU.form.sid : "" });
+    if (!$("sup") || k !== susKunciAsal()) return;
+    SU.peserta = j.peserta;
+    var dipilih = SU.form ? SU.form.peserta.map(function (p) { return p.nim; }) : [];
+    x.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b>Mahasiswa</b><button type="button" class="btn sm" onclick="pilihBelum()">Pilih semua yang belum hadir/menjawab</button><span class="hint" id="suj" style="margin:0"></span></div>' +
+      '<div style="overflow:auto;max-height:34vh"><table class="ut" style="width:100%"><tr><th></th><th style="text-align:left">NIM</th><th style="text-align:left">Nama</th><th>Hadir</th><th>Jawaban</th><th style="text-align:left">Catatan</th></tr>' +
+      (j.peserta.length ? j.peserta.map(function (p, n) {
+        return '<tr><td><input type="checkbox" class="sucb" id="suc' + n + '" value="' + esc(p.nim) + '" onchange="hitungPilih()"' + (dipilih.indexOf(p.nim) >= 0 ? " checked" : "") + (p.kunci ? " disabled" : "") + '></td><td><label for="suc' + n + '">' + esc(p.nim) + "</label></td><td>" + esc(p.nama) + '</td><td style="text-align:center">' + esc(p.hadir || "–") + '</td><td style="text-align:center">' + esc(p.jawaban || "–") + "</td><td>" + esc(p.kunci || (p.riwayat ? "Pernah susulan " + fmtT(p.riwayat) : "")) + "</td></tr>";
+      }).join("") : '<tr><td colspan="6">Belum ada peserta pada sheet Peserta_Mk untuk jadwal ini.</td></tr>') + "</table></div>";
+    hitungPilih();
+  } catch (e) { if ($("sup")) $("sup").innerHTML = '<div class="err">' + esc(e.message) + "</div>"; }
+}
+function susDipilih() { return Array.prototype.filter.call(document.querySelectorAll(".sucb"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; }); }
+function hitungPilih() { if ($("sue")) $("sue").textContent = ""; if ($("suj")) $("suj").textContent = susDipilih().length + " dipilih"; }
+function pilihBelum() {
+  SU.peserta.forEach(function (p, n) { var c = $("suc" + n); if (c && !p.kunci) c.checked = p.hadir !== "Hadir" || !p.jawaban; });
+  hitungPilih();
+}
+async function simpanSusulan(paksa) {
+  var e = $("sue"), b = $("sub"); if (!e) return;
+  if (!susKunciAsal()) { e.textContent = "Pilih jadwal asli terlebih dahulu."; return; }
+  e.textContent = "Menyimpan…"; b.disabled = true;
+  try {
+    var j = await post({ aksi: "simpanSusulan", sid: SU.form ? SU.form.sid : "", kunci: susKunciAsal(), tanggal: $("sut").value, mulai: $("sum").value, selesai: $("sus").value, ruang: $("sur").value, alasan: $("sul").value, ket: $("suk").value, pakaiSoal: $("suso").checked, nim: susDipilih(), paksa: !!paksa });
+    SU.list = j.data; gambarSusulan(); muat();
+  } catch (x) {
+    b.disabled = false;
+    if (/^BENTROK:/.test(x.message)) { var m = x.message.replace(/^BENTROK:\s*/, ""); if (confirm(m + "\n\nTetap simpan?")) return simpanSusulan(true); e.textContent = m; }
+    else e.textContent = x.message;
+  }
+}
+async function hapusSusulan(k) {
+  var r = SU.list[k];
+  if (!confirm("Hapus jadwal susulan " + r.matkul + " (" + fmtT(r.tanggal) + ")? Soal khusus susulan yang sudah diunggah ikut dihapus.")) return;
+  try { var j = await post({ aksi: "hapusSusulan", sid: r.sid }); SU.list = j.data; gambarSusulan(); muat(); } catch (x) { alert(x.message); }
+}
+
 // ----- Pengawas: Berita Acara -----
 async function dlgBA(i) {
   var r = S.data[i]; if (!r || !r.baris) return alert("Muat ulang halaman terlebih dahulu.");
@@ -1133,12 +1219,12 @@ function selesaiPdf(doc, w, nama) { var url = doc.output("bloburl"); if (w) w.lo
 function infoRows(i) { return [["Mata Kuliah", i.matkul], ["Kelas / Program Studi", i.kelas + " / " + i.prodi], ["Dosen Pengampu", i.dosen], ["Hari / Tanggal", hariTgl(i.tanggal)], ["Jadwal / Ruang", i.mulai + "–" + i.selesai + " / " + i.ruang]]; }
 
 function pdfHadir(J, d, w) {
-  var k = kopPdf(J), doc = k.doc, i = d.info, n = ringkas(d), y = judulPdf(k, "DAFTAR HADIR UJIAN", d);
+  var k = kopPdf(J), doc = k.doc, i = d.info, n = ringkas(d), y = judulPdf(k, "DAFTAR HADIR UJIAN" + (i.susulan ? " SUSULAN" : ""), d);
   y = kvPdf(k, y, infoRows(i)) + 3;
   doc.autoTable({
     startY: y, margin: { left: k.mL, right: k.mR, top: k.contTop, bottom: k.bottom },
     head: [["No.", "NIM", "Nama", "Status", "Paraf"]],
-    body: d.peserta.map(function (p, j) { return [String(j + 1), p.nim, p.nama, p.status || "", ""]; }),
+    body: d.peserta.map(function (p, j) { return [String(j + 1), p.nim, p.nama, p.status || (p.susulan ? "Susulan" : ""), ""]; }),
     theme: "grid", styles: { font: "helvetica", fontSize: 9, cellPadding: 2, valign: "middle", minCellHeight: 8 },
     headStyles: { fillColor: [44, 54, 139], textColor: 255, fontStyle: "bold", halign: "center" }, alternateRowStyles: { fillColor: [244, 246, 252] },
     columnStyles: { 0: { cellWidth: 10, halign: "center" }, 1: { cellWidth: 32 }, 2: { cellWidth: "auto" }, 3: { cellWidth: 24, halign: "center" }, 4: { cellWidth: 30 } },
@@ -1152,9 +1238,9 @@ function pdfHadir(J, d, w) {
 
 function pdfBA(J, d, w) {
   var k = kopPdf(J), doc = k.doc, i = d.info, n = ringkas(d), b = d.ba || {}, s = d.pengaturan || S.set || {};
-  var y = judulPdf(k, "BERITA ACARA PELAKSANAAN UJIAN", d);
+  var y = judulPdf(k, "BERITA ACARA PELAKSANAAN UJIAN" + (i.susulan ? " SUSULAN" : ""), d);
   var jns = i.jenis === "UAS" ? "Ujian Akhir Semester" : "Ujian Tengah Semester";
-  var para = "Pada hari ini, " + hariTgl(i.tanggal) + ", telah dilaksanakan " + jns + (s.semester ? " " + s.semester : "") + (s.tahun_akademik ? " Tahun Akademik " + s.tahun_akademik : "") + " pada Fakultas Pendidikan, Sains, dan Humaniora Universitas Muhammadiyah Malang dengan keterangan sebagai berikut:";
+  var para = "Pada hari ini, " + hariTgl(i.tanggal) + ", telah dilaksanakan " + (i.susulan ? "Susulan " : "") + jns + (s.semester ? " " + s.semester : "") + (s.tahun_akademik ? " Tahun Akademik " + s.tahun_akademik : "") + " pada Fakultas Pendidikan, Sains, dan Humaniora Universitas Muhammadiyah Malang dengan keterangan sebagai berikut:";
   doc.setFont("helvetica", "normal"); doc.setFontSize(10);
   var pl = doc.splitTextToSize(para, k.W); doc.text(pl, k.mL, y, { align: "justify", maxWidth: k.W }); y += 5 * pl.length + 3;
   y = kvPdf(k, y, infoRows(i).concat([
@@ -1173,7 +1259,7 @@ function pdfBA(J, d, w) {
     y = cekHal(k, y, 20); doc.setFont("helvetica", "bold"); doc.text("Peserta yang tidak mengikuti ujian:", k.mL, y); y += 2;
     doc.autoTable({
       startY: y, margin: { left: k.mL, right: k.mR, top: k.contTop, bottom: k.bottom },
-      head: [["No.", "NIM", "Nama", "Keterangan"]], body: absen.map(function (p, j) { return [String(j + 1), p.nim, p.nama, p.status || "Tanpa keterangan"]; }),
+      head: [["No.", "NIM", "Nama", "Keterangan"]], body: absen.map(function (p, j) { return [String(j + 1), p.nim, p.nama, p.status || (p.susulan ? "Ujian susulan " + fmtT(p.susulan) : "Tanpa keterangan")]; }),
       theme: "grid", styles: { font: "helvetica", fontSize: 9, cellPadding: 2 },
       headStyles: { fillColor: [44, 54, 139], textColor: 255, fontStyle: "bold", halign: "center" },
       columnStyles: { 0: { cellWidth: 10, halign: "center" }, 1: { cellWidth: 32 }, 3: { cellWidth: 36 } },
@@ -1293,7 +1379,7 @@ function tampilJD(cari) {
     '<div class="err" id="jde"></div><div style="overflow:auto;max-height:55vh"><table class="ut" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">NIM</th><th style="text-align:left">Nama</th><th>Hadir</th><th>Jawaban</th><th></th><th>Nilai</th></tr></thead><tbody>' +
     (rows.length ? rows.map(function (p) {
       var k = d.indexOf(p);
-      return '<tr style="border-bottom:1px solid var(--line)"><td>' + esc(p.nim) + "</td><td>" + esc(p.nama) + '</td><td style="text-align:center">' + (p.hadir === "Hadir" ? "✓" : "–") + '</td><td style="text-align:center">' + (p.status === "Terkirim" ? "Terkirim" : p.status === "Draft" ? "Draft" : "–") + (p.foto && p.foto.length ? " · 📷" + p.foto.length : "") +
+      return '<tr style="border-bottom:1px solid var(--line)"><td>' + esc(p.nim) + "</td><td>" + esc(p.nama) + '</td><td style="text-align:center">' + (p.hadir === "Hadir" ? "✓" : "–") + '</td><td style="text-align:center">' + (p.status === "Terkirim" ? "Terkirim" : p.status === "Draft" ? "Draft" : p.susulan ? "Susulan" : "–") + (p.foto && p.foto.length ? " · 📷" + p.foto.length : "") +
         '</td><td>' + (p.status || (p.foto && p.foto.length) ? '<div style="display:flex;gap:6px;justify-content:center;white-space:nowrap"><button class="btn sm" onclick="lihatJwb(' + k + ')">Baca</button><button class="btn sm" onclick="pdfJawaban(' + k + ')" title="Unduh jawaban (PDF)">⬇ PDF</button><button class="btn sm" onclick="pdfJawaban(' + k + ',true)" title="Cetak jawaban">🖨 Cetak</button></div>' : "") + '</td><td><input class="f" style="width:78px;padding:6px" inputmode="decimal" maxlength="5" placeholder="1–100" value="' + esc(String(p.nilai || "").replace(".", ",")) + '" onchange="simpanNilai(' + k + ',this)"></td></tr>';
     }).join("") : '<tr><td colspan="6" class="hint">Tidak ada data.</td></tr>') + '</tbody></table></div>' +
     '<div style="margin-top:10px"><button class="btn" onclick="unduhJD()">⬇ Unduh .xlsx</button> <button class="btn" onclick="tutup()">Tutup</button></div>';

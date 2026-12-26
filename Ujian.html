@@ -856,7 +856,7 @@ function gambarRekapBA() {
       var k = d.indexOf(r);
       return "<tr><td>" + esc(fmtT(r.tanggal)) + "<br>" + esc(r.mulai) + "–" + esc(r.selesai) + "</td><td>" + esc(r.matkul) + '<br><span class="hint" style="margin:0">' + esc(r.prodi) + '</span></td><td style="text-align:center">' + esc(r.kelas) + '</td><td style="text-align:center">' + esc(r.ruang) + '</td><td style="text-align:center">' + (r.ada ? esc(r.hadir) + "/" + esc(r.peserta) : "–") + '</td><td style="text-align:center">' + (r.ada ? esc(r.lembar) : "–") + '</td><td style="text-align:center">' + (r.pelanggaran.length || "–") + '</td><td style="text-align:center">' + (r.ada ? "✓" : "Belum") + '</td><td><button class="btn sm" onclick="detailRekapBA(' + k + ')">Detail</button></td></tr>';
     }).join("") : '<tr><td colspan="9" class="hint">Tidak ada jadwal pada rentang ini.</td></tr>') + '</table></div><div id="rbdt"></div>' +
-    '<div style="margin-top:10px"><button class="btn pri" onclick="cetakRekapBA()">🖨 Cetak PDF</button> <button class="btn" onclick="unduhRekapBA()">⬇ Unduh CSV</button> <button class="btn" onclick="tutup()">Tutup</button></div>';
+    '<div style="margin-top:10px"><button class="btn pri" onclick="cetakRekapBA()">🖨 Cetak PDF</button> <button class="btn" onclick="unduhRekapBA()">⬇ Unduh .xlsx</button> <button class="btn" onclick="tutup()">Tutup</button></div>';
 }
 function detailRekapBA(k) {
   var r = RB.d[k];
@@ -908,14 +908,13 @@ function pdfRekapBA(J, w) {
   selesaiPdf(doc, w, "Rekap_Berita_Acara_" + dari + "_" + sampai + ".pdf");
 }
 function unduhRekapBA() {
-  var q = function (s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; };
-  var l = [["Tanggal", "Mulai", "Selesai", "Mata Kuliah", "Kelas", "Prodi", "Dosen", "Ruang", "Pengawas 1", "Pengawas 2", "BA", "Mulai Aktual", "Selesai Aktual", "Peserta", "Hadir", "Izin", "Sakit", "Tidak Hadir", "Jawaban Terkirim", "Catatan", "Jumlah Pelanggaran", "Pelanggaran"].map(q).join(",")];
+  var angka = function (v) { return /^\d+$/.test(String(v)) ? Number(v) : v; };
+  var l = [["Tanggal", "Mulai", "Selesai", "Mata Kuliah", "Kelas", "Prodi", "Dosen", "Ruang", "Pengawas 1", "Pengawas 2", "BA", "Mulai Aktual", "Selesai Aktual", "Peserta", "Hadir", "Izin", "Sakit", "Tidak Hadir", "Jawaban Terkirim", "Catatan", "Jumlah Pelanggaran", "Pelanggaran"]];
   RB.d.forEach(function (r) {
-    l.push([r.tanggal, r.mulai, r.selesai, r.matkul, r.kelas, r.prodi, r.dosen, r.ruang, r.pengawas1, r.pengawas2, r.ada ? "Ada" : "Belum", r.mulaiAktual, r.selesaiAktual, r.peserta, r.hadir, r.izin, r.sakit, r.tidak, r.lembar, r.catatan, r.pelanggaran.length,
-      r.pelanggaran.map(function (p) { return p.nim + " " + p.nama + " — " + p.jenis + ": " + p.ket; }).join(" | ")].map(q).join(","));
+    l.push([r.tanggal, r.mulai, r.selesai, r.matkul, r.kelas, r.prodi, r.dosen, r.ruang, r.pengawas1, r.pengawas2, r.ada ? "Ada" : "Belum", r.mulaiAktual, r.selesaiAktual, angka(r.peserta), angka(r.hadir), angka(r.izin), angka(r.sakit), angka(r.tidak), angka(r.lembar), r.catatan, r.pelanggaran.length,
+      r.pelanggaran.map(function (p) { return p.nim + " " + p.nama + " — " + p.jenis + ": " + p.ket; }).join(" | ").slice(0, 32000)]);
   });
-  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + l.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-  a.download = "Rekap_Berita_Acara_" + $("rbd").value + "_" + $("rbs").value + ".csv"; a.click();
+  unduhXlsx(l, "Rekap BA", "Rekap_Berita_Acara_" + $("rbd").value + "_" + $("rbs").value + ".xlsx");
 }
 
 // ----- Nonaktifkan akun Mahasiswa (Pengawas / Panitia) -----
@@ -983,8 +982,7 @@ async function dlgBA(i) {
     '<div class="pw"><div class="pt">Rekap kehadiran <span>(otomatis dari Daftar Hadir)</span></div><div style="display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.9rem"><span>Peserta: <b>' + d.peserta.length + "</b></span><span>Hadir: <b>" + n.Hadir + "</b></span><span>Izin: <b>" + n.Izin + "</b></span><span>Sakit: <b>" + n.Sakit + "</b></span><span>Tidak hadir: <b>" + n.Tidak + "</b></span></div></div>" +
     '<div class="g2"><label class="fld">Waktu mulai ujian<input class="f" id="bam" type="time" value="' + esc(b.mulai || d.info.mulai) + '"></label><label class="fld">Waktu selesai ujian<input class="f" id="bas" type="time" value="' + esc(b.selesai || d.info.selesai) + '"></label></div>' +
     plgBlok(d.pelanggaran) +
-    '<label class="fld">Jumlah jawaban terkirim<input class="f" id="bal" type="number" min="0" value="' + esc(b.lembar !== undefined && b.lembar !== "" ? b.lembar : d.terkirim || 0) + '"></label>' +
-    '<div class="hint">Mahasiswa yang sudah mengirim jawaban saat ini: <b>' + (d.terkirim || 0) + "</b></div>" +
+    '<div class="pw"><div class="pt" style="margin:0">Jumlah jawaban terkirim: <b id="bal">' + (d.terkirim || 0) + "</b></div></div>" +
     '<label class="fld">Catatan / kejadian selama ujian<textarea class="f" id="bac" rows="4" maxlength="1000" style="height:auto" placeholder="Contoh: Ujian berjalan lancar dan tertib.">' + esc(b.catatan || "") + "</textarea></label>" +
     (b.dibuat ? '<div class="hint">Terakhir disimpan ' + esc(b.dibuat) + " oleh " + esc(b.oleh) + ".</div>" : "") +
     '<div class="err" id="bae"></div><button class="btn pri" onclick="simpanBA(false)">Simpan</button> <button class="btn pri" onclick="simpanBA(true)">Simpan &amp; Cetak PDF</button> ' + (HD.pn ? '<button class="btn" onclick="' + (boleh(["Dosen"]) ? "dlgBeritaAcaraDosen" : "dlgCetakPanitia") + '()">← Pilih jadwal</button>' : '<button class="btn" onclick="dlgHadir(' + i + ')">← Daftar Hadir</button>') + ' <button class="btn" onclick="tutup()">Tutup</button>', "wide");
@@ -992,8 +990,8 @@ async function dlgBA(i) {
 async function simpanBA(cetak) {
   var e = $("bae"), w = cetak ? window.open("", "_blank") : null; e.className = "err"; e.textContent = "Menyimpan…";
   try {
-    HD.d = await post(Object.assign({ aksi: "simpanBA" }, hdCtx(), { mulai: $("bam").value, selesai: $("bas").value, lembar: $("bal").value, catatan: $("bac").value.trim() }));
-    e.className = "err ok"; e.textContent = "✓ Berita acara tersimpan.";
+    HD.d = await post(Object.assign({ aksi: "simpanBA" }, hdCtx(), { mulai: $("bam").value, selesai: $("bas").value, lembar: String(HD.d.terkirim || 0), catatan: $("bac").value.trim() }));
+    e.className = "err ok"; e.textContent = "✓ Berita acara tersimpan."; $("bal").textContent = HD.d.terkirim || 0;
     if (cetak) ensureJsPDF().then(function (J) { pdfBA(J, HD.d, w); }).catch(function (x) { console.error(x); if (w) w.close(); e.className = "err"; e.textContent = "Gagal membuat PDF. Periksa koneksi internet."; });
   } catch (x) { if (w) w.close(); e.className = "err"; e.textContent = x.message; }
 }
@@ -1135,7 +1133,7 @@ function pdfHadir(J, d, w) {
   y = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y) + 6; y = cekHal(k, y, 10);
   doc.setFont("helvetica", "normal"); doc.setFontSize(10);
   doc.text("Jumlah peserta " + d.peserta.length + "  |  Hadir " + n.Hadir + "  |  Izin " + n.Izin + "  |  Sakit " + n.Sakit + "  |  Tidak hadir " + n.Tidak, k.mL, y);
-  ttdPdf(k, y + 10, d); selesaiPdf(doc, w, "Daftar_Hadir_Ujian.pdf");
+  ttdPdf(k, y + 10, d, true); selesaiPdf(doc, w, "Daftar_Hadir_Ujian.pdf");
 }
 
 function pdfBA(J, d, w) {
@@ -1282,9 +1280,9 @@ function tampilJD(cari) {
     (rows.length ? rows.map(function (p) {
       var k = d.indexOf(p);
       return '<tr style="border-bottom:1px solid var(--line)"><td>' + esc(p.nim) + "</td><td>" + esc(p.nama) + '</td><td style="text-align:center">' + (p.hadir === "Hadir" ? "✓" : "–") + '</td><td style="text-align:center">' + (p.status === "Terkirim" ? "Terkirim" : p.status === "Draft" ? "Draft" : "–") + (p.foto && p.foto.length ? " · 📷" + p.foto.length : "") +
-        '</td><td>' + (p.status || (p.foto && p.foto.length) ? '<button class="btn sm" onclick="lihatJwb(' + k + ')">Baca</button>' : "") + '</td><td><input class="f" style="width:78px;padding:6px" inputmode="decimal" maxlength="5" placeholder="1–100" value="' + esc(String(p.nilai || "").replace(".", ",")) + '" onchange="simpanNilai(' + k + ',this)"></td></tr>';
+        '</td><td>' + (p.status || (p.foto && p.foto.length) ? '<div style="display:flex;gap:6px;justify-content:center;white-space:nowrap"><button class="btn sm" onclick="lihatJwb(' + k + ')">Baca</button><button class="btn sm" onclick="pdfJawaban(' + k + ')" title="Unduh jawaban (PDF)">⬇ PDF</button><button class="btn sm" onclick="pdfJawaban(' + k + ',true)" title="Cetak jawaban">🖨 Cetak</button></div>' : "") + '</td><td><input class="f" style="width:78px;padding:6px" inputmode="decimal" maxlength="5" placeholder="1–100" value="' + esc(String(p.nilai || "").replace(".", ",")) + '" onchange="simpanNilai(' + k + ',this)"></td></tr>';
     }).join("") : '<tr><td colspan="6" class="hint">Tidak ada data.</td></tr>') + '</tbody></table></div>' +
-    '<div style="margin-top:10px"><button class="btn" onclick="unduhJD()">⬇ Unduh CSV</button> <button class="btn" onclick="tutup()">Tutup</button></div>';
+    '<div style="margin-top:10px"><button class="btn" onclick="unduhJD()">⬇ Unduh .xlsx</button> <button class="btn" onclick="tutup()">Tutup</button></div>';
   if (fokus) { var e = $("jdc"); e.focus(); e.setSelectionRange(cari.length, cari.length); }
 }
 async function simpanNilai(k, inp) {
@@ -1332,12 +1330,120 @@ async function lihatJwb(k) {
     '<div class="j">' + susunJawaban(p.jawaban, gambar) + "</div></body></html>";
   w.document.open(); w.document.write(html); w.document.close();
 }
+// ----- Dosen: Jawaban per mahasiswa sebagai PDF (unduh / cetak) -----
+// Huruf PDF bawaan hanya mengenal abjad Latin. Paragraf yang memuat huruf Arab, simbol matematika, dsb.
+// digambar lewat kanvas agar tercetak persis seperti yang diketik mahasiswa.
+var PDF_LATIN = /^[\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u20AC]*$/;
+function barisKanvas(ctx, teks, maks) { // pemenggalan baris berdasarkan lebar huruf di kanvas
+  var out = [], baris = "";
+  teks.split(/(\s+)/).forEach(function (kata) {
+    if (ctx.measureText(baris + kata).width <= maks) { baris += kata; return; }
+    if (baris.trim()) out.push(baris); baris = "";
+    Array.from(kata.trim()).forEach(function (h) { if (baris && ctx.measureText(baris + h).width > maks) { out.push(baris); baris = ""; } baris += h; });
+  });
+  if (baris.trim()) out.push(baris);
+  return out;
+}
+function paragrafPdf(k, y, teks) {
+  var doc = k.doc; doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(0);
+  if (PDF_LATIN.test(teks)) {
+    (teks ? doc.splitTextToSize(teks, k.W) : [""]).forEach(function (l) { y = cekHal(k, y, 5); doc.text(l, k.mL, y); y += 5; });
+    return y;
+  }
+  var c = document.createElement("canvas"), ctx = c.getContext("2d"), font = "35px Arial, sans-serif", rtl = /^[^A-Za-z]*[\u0590-\u08FF\uFB1D-\uFEFC]/.test(teks);
+  c.width = Math.round(k.W * 10); c.height = 60; ctx.font = font;
+  barisKanvas(ctx, teks, c.width).forEach(function (l) {
+    y = cekHal(k, y, 6);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#000"; ctx.font = font; ctx.direction = rtl ? "rtl" : "ltr"; ctx.textAlign = rtl ? "right" : "left"; ctx.fillText(l, rtl ? c.width : 0, 40);
+    doc.addImage(c.toDataURL("image/jpeg", .92), "JPEG", k.mL, y - 4, k.W, 6); y += 5.5;
+  });
+  return y;
+}
+function buatPdfJawaban(J, d, p, gambar, info) {
+  var k = kopPdf(J), doc = k.doc, pakai = {};
+  var y = judulPdf(k, "LEMBAR JAWABAN UJIAN", { info: info });
+  y = kvPdf(k, y, [["Nama", p.nama], ["NIM", p.nim], ["Mata Kuliah", d.matkul], ["Kelas / Program Studi", d.kelas + " / " + d.prodi], ["Dosen Pengampu", info.dosen], ["Hari / Tanggal", hariTgl(d.tanggal)], ["Waktu Ujian", d.mulai + "–" + d.selesai],
+    ["Status Jawaban", (p.status || "-") + (p.dikirim ? " (" + p.dikirim + ")" : "")], ["Nilai", p.nilai ? String(p.nilai).replace(".", ",") : "-"]]) + 1;
+  doc.setDrawColor(150); doc.line(k.mL, y - 2, k.R, y - 2); y += 4;
+  function foto(n) {
+    pakai[n] = 1;
+    var uri = "data:image/jpeg;base64," + gambar[n], pr = doc.getImageProperties(uri), maksT = k.PH - k.contTop - k.bottom - 20;
+    var sk = Math.min(k.W / pr.width, maksT / pr.height), w = pr.width * sk, h = pr.height * sk;
+    y = cekHal(k, y, h + 8);
+    doc.addImage(uri, "JPEG", k.mL + (k.W - w) / 2, y, w, h); y += h + 4;
+    doc.setFont("helvetica", "italic"); doc.setFontSize(8); doc.text("Foto " + n, (k.mL + k.R) / 2, y, { align: "center" }); y += 6;
+  }
+  String(p.jawaban || "").replace(/\r/g, "").replace(/\t/g, "    ").split(/(\[Foto \d+\])/).forEach(function (bagian) {
+    var m = /^\[Foto (\d+)\]$/.exec(bagian);
+    if (m && gambar[m[1]] && !pakai[m[1]]) return foto(m[1]);
+    bagian = bagian.replace(/^\n+|\n+$/g, "");
+    if (bagian.trim()) bagian.split("\n").forEach(function (par) { y = paragrafPdf(k, y, par); });
+  });
+  Object.keys(gambar).forEach(function (n) { if (!pakai[n]) foto(n); });
+  for (var i = 2, t = doc.getNumberOfPages(); i <= t; i++) { // identitas di halaman lanjutan agar lembar cetak tidak tertukar
+    doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(90);
+    doc.text(p.nama + " (" + p.nim + ") · " + d.matkul + " · hal. " + i + " dari " + t, k.R, 9, { align: "right" });
+  }
+  return doc;
+}
+var PDFJ = false;
+async function pdfJawaban(k, cetak) {
+  if (PDFJ) return;
+  var d = JD, p = d.data[k], e = $("jde"), w = null;
+  if (cetak) { // jendela dibuka dulu agar tidak diblokir browser
+    w = window.open("", "_blank");
+    if (!w) { e.textContent = "Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi."; return; }
+    w.document.write('<meta charset="utf-8"><p style="font-family:system-ui,sans-serif">Menyiapkan PDF jawaban…</p>');
+  }
+  PDFJ = true; e.className = "hint"; e.textContent = "Menyiapkan PDF jawaban " + p.nama + "…";
+  try {
+    var gambar = {}, daftar = p.foto || [];
+    for (var i = 0; i < daftar.length; i++) { // PDF tidak dibuat bila ada foto yang gagal dimuat, agar jawaban tidak terpotong
+      gambar[daftar[i].nomor] = (await post({ aksi: "ambilFoto", baris: d.baris, kunci: d.kunci, nim: p.nim, nomor: daftar[i].nomor })).data;
+    }
+    var J = await ensureJsPDF(), r = S.data.filter(function (x) { return x.baris === d.baris; })[0] || {};
+    var doc = buatPdfJawaban(J, d, p, gambar, { jenis: r.jenis, dosen: r.dosen });
+    if (w) { doc.autoPrint(); w.location.href = doc.output("bloburl"); }
+    else doc.save(("Jawaban_" + p.nim + "_" + p.nama + "_" + d.matkul).replace(/[^\w\-]+/g, "_") + ".pdf");
+    e.textContent = "";
+  } catch (x) {
+    console.error(x); if (w) w.close();
+    e.className = "err"; e.textContent = "Gagal membuat PDF jawaban " + p.nama + ": " + (x.message || "periksa koneksi internet.");
+  }
+  PDFJ = false;
+}
+// Berkas .xlsx: teks (termasuk NIM) disimpan sebagai TEKS agar Excel tidak mengubahnya menjadi 2,02E+14
+// atau membulatkan/menghilangkan angka. Angka (nilai, jumlah) tetap berupa angka.
+var XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+async function unduhXlsx(baris, namaSheet, namaBerkas) {
+  try {
+    if (!window.XLSX) await loadScriptOnce(XLSX_URL);
+    var ws = XLSX.utils.aoa_to_sheet(baris);
+    ws["!cols"] = baris[0].map(function (j, c) {
+      var w = baris.reduce(function (m, r) { return Math.max(m, String(r[c] == null ? "" : r[c]).length); }, 8);
+      return { wch: Math.min(w + 2, 60) };
+    });
+    baris.forEach(function (r, i) {
+      r.forEach(function (v, c) {
+        var sel = ws[XLSX.utils.encode_cell({ r: i, c: c })]; if (!sel) return;
+        if (baris[0][c] === "NIM") sel.z = "@";
+        else if (baris[0][c] === "Nilai" && sel.t === "n") sel.z = "0.0";
+      });
+    });
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, namaSheet);
+    XLSX.writeFile(wb, namaBerkas.replace(/[^\w.\-]+/g, "_"));
+  } catch (x) { console.error(x); alert("Gagal membuat berkas .xlsx. Periksa koneksi internet."); }
+}
 function unduhJD() {
-  var q = function (s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; };
-  var l = [["NIM", "Nama", "Hadir", "Waktu Hadir", "Status Jawaban", "Diubah", "Dikirim", "Nilai", "Jawaban", "Jumlah Foto"].map(q).join(",")];
-  JD.data.forEach(function (p) { l.push([p.nim, p.nama, p.hadir, p.waktuHadir, p.status, p.diubah, p.dikirim, String(p.nilai || "").replace(".", ","), p.jawaban, (p.foto || []).length].map(q).join(",")); });
-  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + l.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-  a.download = ("Jawaban_" + JD.matkul + "_" + JD.kelas + "_" + JD.tanggal + ".csv").replace(/[^\w.\-]+/g, "_"); a.click();
+  var MAKS = 32000; // batas Excel 32.767 karakter per sel: jawaban yang sangat panjang dilanjutkan ke kolom berikutnya
+  var lanjut = JD.data.some(function (p) { return String(p.jawaban || "").length > MAKS; });
+  var l = [["NIM", "Nama", "Hadir", "Waktu Hadir", "Status Jawaban", "Diubah", "Dikirim", "Nilai", "Jumlah Foto", "Jawaban"].concat(lanjut ? ["Jawaban (lanjutan)"] : [])];
+  JD.data.forEach(function (p) {
+    var j = String(p.jawaban || "");
+    l.push([String(p.nim), p.nama, p.hadir, p.waktuHadir, p.status, p.diubah, p.dikirim, p.nilai ? Number(String(p.nilai).replace(",", ".")) : "", (p.foto || []).length, j.slice(0, MAKS)].concat(lanjut ? [j.slice(MAKS)] : []));
+  });
+  unduhXlsx(l, "Jawaban", "Jawaban_" + JD.matkul + "_" + JD.kelas + "_" + JD.tanggal + ".xlsx");
 }
 var UJ = null;
 function ujSisa() { return UJ ? UJ.tutupAt - (Date.now() + UJ.offset) : 0; }

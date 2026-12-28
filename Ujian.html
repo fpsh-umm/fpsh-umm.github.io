@@ -513,7 +513,7 @@ function dlgTemplateSoal() {
 }
 function renderAkun() {
   var u = AUTH.user;
-  $("akun").innerHTML = u ? ((u.peran === "Dosen") ? '<button class="btn" onclick="dlgBeritaAcaraDosen(\'hadir\')" title="Daftar Hadir (PDF) ujian mata kuliah Anda">📋 Daftar Hadir</button> <button class="btn" onclick="dlgBeritaAcaraDosen(\'ba\')" title="Berita Acara (PDF) ujian mata kuliah Anda">📝 Berita Acara</button> <button class="btn" onclick="dlgTemplateSoal()" title="Unduh template soal UTS/UAS (Word), terisi otomatis dari jadwal Anda">📄 Unduh Template Soal</button>' : "") + ((u.peran === "Mahasiswa") ? '<button class="btn" onclick="dlgAbsen()">📷 Absen</button><button class="btn" onclick="dlgSoal()">📝 Ujian</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgSusulan()" title="Atur jadwal ujian susulan">🗓 Susulan</button> <button class="btn" onclick="dlgPlgPanitia()">🚫 Pelanggaran</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgRekapBA()">📑 Rekap BA</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgCetakPanitia()">🖨 Hadir &amp; BA</button>' : "") + (u.peran === "Panitia" ? '<button class="btn" onclick="dlgTugasPengawas()">🛡️ Tugas Pengawas</button>' : "") + (u.peran === "Administrator" ? '<button class="btn" onclick="dlgSoalAdmin()">📥 Soal PDF</button>' : "") + (boleh(["Administrator", "Panitia", "Dosen"]) ? '<button class="btn" onclick="dlgPengaturan()">⚙ Pengaturan</button>' : "") + '<button class="btn" onclick="keluar()" title="Keluar">' + esc(u.nama.split(",")[0]) + ' <span class="tag">' + esc(u.peran) + "</span> ⎋</button>" : '<button class="btn" onclick="dlgLogin()">👤 Masuk</button>';
+  $("akun").innerHTML = u ? ((u.peran === "Dosen") ? '<button class="btn" onclick="dlgBeritaAcaraDosen(\'hadir\')" title="Daftar Hadir (PDF) ujian mata kuliah Anda">📋 Daftar Hadir</button> <button class="btn" onclick="dlgBeritaAcaraDosen(\'ba\')" title="Berita Acara (PDF) ujian mata kuliah Anda">📝 Berita Acara</button> <button class="btn" onclick="dlgTemplateSoal()" title="Unduh template soal UTS/UAS (Word), terisi otomatis dari jadwal Anda">📄 Unduh Template Soal</button>' : "") + ((u.peran === "Mahasiswa") ? '<button class="btn" onclick="dlgAbsen()">📷 Absen</button><button class="btn" onclick="dlgSoal()">📝 Ujian</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgSusulan()" title="Atur jadwal ujian susulan">🗓 Susulan</button> <button class="btn" onclick="dlgPlgPanitia()">🚫 Pelanggaran</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgRekapDosen()" title="Rekap unggah soal dan penilaian Dosen">📊 Rekap Dosen</button> <button class="btn" onclick="dlgRekapBA()">📑 Rekap BA</button>' : "") + ((u.peran === "Panitia" || u.peran === "Administrator") ? '<button class="btn" onclick="dlgCetakPanitia()">🖨 Hadir &amp; BA</button>' : "") + (u.peran === "Panitia" ? '<button class="btn" onclick="dlgTugasPengawas()">🛡️ Tugas Pengawas</button>' : "") + (u.peran === "Administrator" ? '<button class="btn" onclick="dlgSoalAdmin()">📥 Soal PDF</button>' : "") + (boleh(["Administrator", "Panitia", "Dosen"]) ? '<button class="btn" onclick="dlgPengaturan()">⚙ Pengaturan</button>' : "") + '<button class="btn" onclick="keluar()" title="Keluar">' + esc(u.nama.split(",")[0]) + ' <span class="tag">' + esc(u.peran) + "</span> ⎋</button>" : '<button class="btn" onclick="dlgLogin()">👤 Masuk</button>';
   $("sayaWrap").hidden = !u || pengawasMode();
   if (!u || pengawasMode()) $("saya").checked = false;
   document.body.classList.toggle("modepw", pengawasMode());
@@ -929,6 +929,102 @@ function unduhRekapBA() {
       r.pelanggaran.map(function (p) { return p.nim + " " + p.nama + " — " + p.jenis + ": " + p.ket; }).join(" | ").slice(0, 32000)]);
   });
   unduhXlsx(l, "Rekap BA", "Rekap_Berita_Acara_" + $("rbd").value + "_" + $("rbs").value + ".xlsx");
+}
+
+// ----- Panitia: Rekap Dosen (unggah soal & penilaian) -----
+var RD = { d: [] };
+var RD_SARING = [["", "Semua"], ["bs", "Belum unggah soal"], ["ss", "Sudah unggah soal"], ["bn", "Belum menilai"], ["sn", "Sudah menilai"]];
+function rdNilai(r) { return !r.terkirim ? "Belum ada jawaban" : r.dinilai >= r.terkirim ? "Sudah" : "Belum"; }
+function rdSoal(r) { return r.soal === "Soal asli" ? "Sudah (soal asli)" : r.soal; }
+function rdCocok(r, f) { return f === "bs" ? r.soal === "Belum" : f === "ss" ? r.soal !== "Belum" : f === "bn" ? rdNilai(r) === "Belum" : f === "sn" ? rdNilai(r) === "Sudah" : true; }
+function rdPilih() { // jadwal sesuai rentang tanggal, jenis, dan pencarian
+  var a = $("rdd").value, b = $("rds").value, j = $("rdj").value, q = $("rdq").value.trim().toLowerCase();
+  return RD.d.filter(function (r) { return (!a || r.tanggal >= a) && (!b || r.tanggal <= b) && (!j || r.jenis === j) && (!q || [r.dosen, r.matkul, r.kelas, r.prodi].join(" ").toLowerCase().indexOf(q) >= 0); });
+}
+function rdPerDosen(rows) {
+  var mp = {}, urut = [];
+  rows.forEach(function (r) {
+    var n = r.dosen || "(Dosen belum diisi)", d = mp[n];
+    if (!d) { d = mp[n] = { dosen: n, jadwal: 0, soal: 0, terkirim: 0, dinilai: 0 }; urut.push(d); }
+    d.jadwal++; if (r.soal !== "Belum") d.soal++; d.terkirim += r.terkirim; d.dinilai += Math.min(r.dinilai, r.terkirim);
+  });
+  urut.forEach(function (d) {
+    d.stSoal = d.soal === d.jadwal ? "Sudah" : "Belum";
+    d.stNilai = !d.terkirim ? "Belum ada jawaban" : d.dinilai >= d.terkirim ? "Sudah" : "Belum";
+  });
+  return urut;
+}
+function rdData() { // isi tabel sesuai pilihan tampilan; dipakai layar, PDF, dan .xlsx
+  var f = $("rdf").value, rows = rdPilih(), dosen = $("rdt").value === "dosen";
+  if (dosen) {
+    var d = rdPerDosen(rows).filter(function (x) { return f === "bs" ? x.stSoal === "Belum" : f === "ss" ? x.stSoal === "Sudah" : f === "bn" ? x.stNilai === "Belum" : f === "sn" ? x.stNilai === "Sudah" : true; });
+    return { semua: rows, head: ["No.", "Dosen", "Jumlah Jadwal", "Soal Terunggah", "Status Soal", "Jawaban Terkirim", "Sudah Dinilai", "Status Penilaian"],
+      body: d.map(function (x, i) { return [i + 1, x.dosen, x.jadwal, x.soal, x.stSoal, x.terkirim, x.dinilai, x.stNilai]; }) };
+  }
+  return { semua: rows, head: ["No.", "Dosen", "Mata Kuliah / Prodi", "Kelas", "Tanggal / Jam", "Soal", "Dinilai / Terkirim", "Status Penilaian"],
+    body: rows.filter(function (r) { return rdCocok(r, f); }).map(function (r, i) { return [i + 1, r.dosen || "(Dosen belum diisi)", r.matkul + "\n" + r.prodi, r.kelas, fmtT(r.tanggal) + "\n" + r.mulai + "–" + r.selesai, rdSoal(r), r.terkirim ? r.dinilai + " / " + r.terkirim : "–", rdNilai(r)]; }) };
+}
+function dlgRekapDosen() {
+  stopHd();
+  dlg('<h3>📊 Rekap Dosen: Soal & Penilaian</h3><div class="g2"><label class="fld">Tampilan<select class="f" id="rdt" onchange="gambarRekapDosen()"><option value="dosen">Per Dosen</option><option value="jadwal">Per Jadwal (rinci)</option></select></label>' +
+    '<label class="fld">Saring<select class="f" id="rdf" onchange="gambarRekapDosen()">' + RD_SARING.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></label>" +
+    '<label class="fld">Dari tanggal ujian<input class="f" type="date" id="rdd" onchange="gambarRekapDosen()"></label><label class="fld">Sampai tanggal<input class="f" type="date" id="rds" onchange="gambarRekapDosen()"></label>' +
+    '<label class="fld">Jenis<select class="f" id="rdj" onchange="gambarRekapDosen()"><option value="">UTS & UAS</option><option>UTS</option><option>UAS</option></select></label><label class="fld">Cari<input class="f" id="rdq" placeholder="Dosen, mata kuliah, prodi…" oninput="gambarRekapDosen()"></label></div><div id="rdx"></div>', "wide");
+  muatRekapDosen();
+}
+async function muatRekapDosen() {
+  var x = $("rdx"); x.innerHTML = "Memuat…";
+  try { RD.d = (await post({ aksi: "rekapDosen" })).data; gambarRekapDosen(); }
+  catch (e) { x.innerHTML = '<div class="err">' + esc(e.message) + '</div><button class="btn" onclick="tutup()">Tutup</button>'; }
+}
+function rdRingkas(rows) {
+  var d = rdPerDosen(rows), n = function (k, v) { return d.filter(function (x) { return x[k] === v; }).length; };
+  return { soal: "Dosen: " + d.length + " · Soal lengkap: " + n("stSoal", "Sudah") + " · Belum lengkap: " + n("stSoal", "Belum"),
+    nilai: "Sudah menilai: " + n("stNilai", "Sudah") + " · Belum menilai: " + n("stNilai", "Belum") + " · Belum ada jawaban: " + n("stNilai", "Belum ada jawaban") };
+}
+function gambarRekapDosen() {
+  var x = $("rdx"); if (!x || !RD.d) return;
+  var t = rdData(), s = rdRingkas(t.semua);
+  var sel = function (v) { var w = v === "Belum" ? "color:var(--err);font-weight:700" : ""; return '<td style="text-align:center;white-space:pre-line;' + w + '">' + esc(v) + "</td>"; };
+  x.innerHTML = '<div class="hint" style="margin:0 0 8px">' + esc(s.soal) + "<br>" + esc(s.nilai) + "</div>" +
+    '<div style="overflow:auto;max-height:46vh"><table class="ut" style="width:100%"><tr>' + t.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr>" +
+    (t.body.length ? t.body.map(function (r) { return "<tr>" + r.map(function (v, i) { return i === 1 || (i === 2 && $("rdt").value === "jadwal") ? '<td style="white-space:pre-line">' + esc(v) + "</td>" : sel(v); }).join("") + "</tr>"; }).join("") : '<tr><td colspan="8" class="hint">Tidak ada data yang cocok.</td></tr>') + "</table></div>" +
+    '<div class="hint">"Sudah" berarti seluruh soal terunggah, atau seluruh jawaban terkirim sudah diberi nilai.</div>' +
+    '<div style="margin-top:10px"><button class="btn pri" onclick="cetakRekapDosen()">🖨 Cetak PDF</button> <button class="btn" onclick="unduhRekapDosen()">⬇ Unduh .xlsx</button> <button class="btn" onclick="muatRekapDosen()">↻ Segarkan</button> <button class="btn" onclick="tutup()">Tutup</button></div>';
+}
+function rdJudul() {
+  var f = $("rdf").value, a = $("rdd").value, b = $("rds").value, j = $("rdj").value;
+  return [j || "UTS & UAS", a || b ? "Periode " + (a ? fmtT(a) : "awal") + " – " + (b ? fmtT(b) : "akhir") : "Semua tanggal", f ? RD_SARING.filter(function (x) { return x[0] === f; })[0][1] : ""].filter(Boolean).join(" · ");
+}
+function cetakRekapDosen() {
+  var w = window.open("", "_blank");
+  ensureJsPDF().then(function (J) { pdfRekapDosen(J, w); }).catch(function (x) { console.error(x); if (w) w.close(); alert("Gagal membuat PDF. Periksa koneksi internet."); });
+}
+function pdfRekapDosen(J, w) {
+  var k = kopPdf(J), doc = k.doc, t = rdData(), s = rdRingkas(t.semua), y = k.y, dosen = $("rdt").value === "dosen";
+  doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text("REKAPITULASI UNGGAH SOAL DAN PENILAIAN DOSEN", k.C, y, { align: "center" }); y += 6;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+  var sl = doc.splitTextToSize(rdJudul(), k.W); doc.text(sl, k.C, y, { align: "center" }); y += 4.5 * sl.length + 2.5;
+  var rk = doc.splitTextToSize(s.soal + "\n" + s.nilai, k.W); doc.text(rk, k.mL, y); y += 4.5 * rk.length;
+  var lebar = dosen ? { 0: { cellWidth: 9, halign: "center" }, 2: { cellWidth: 17, halign: "center" }, 3: { cellWidth: 19, halign: "center" }, 4: { cellWidth: 17, halign: "center" }, 5: { cellWidth: 19, halign: "center" }, 6: { cellWidth: 17, halign: "center" }, 7: { cellWidth: 25, halign: "center" } }
+    : { 0: { cellWidth: 9, halign: "center" }, 1: { cellWidth: 37 }, 3: { cellWidth: 11, halign: "center" }, 4: { cellWidth: 29 }, 5: { cellWidth: 18, halign: "center" }, 6: { cellWidth: 17, halign: "center" }, 7: { cellWidth: 22, halign: "center" } };
+  doc.autoTable({
+    startY: y, margin: { left: k.mL, right: k.mR, top: k.contTop, bottom: k.bottom },
+    head: [t.head], body: t.body.map(function (r) { return r.map(String); }),
+    theme: "grid", styles: { font: "helvetica", fontSize: 8, cellPadding: 1.8, valign: "middle" },
+    headStyles: { fillColor: [44, 54, 139], textColor: 255, fontStyle: "bold", halign: "center" }, alternateRowStyles: { fillColor: [244, 246, 252] },
+    columnStyles: lebar, didDrawPage: function (data) { if (data.pageNumber > 1) k.lanjut(); }
+  });
+  y = cekHal(k, doc.lastAutoTable.finalY + 6, 45); doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(0);
+  var x = k.R;
+  doc.text(TTD.kota + ", " + fmtT(tglIni()), x, y, { align: "right" }); y += 5;
+  doc.text(TTD.an, x, y, { align: "right" }); y += 5; doc.text(TTD.jabatan, x, y, { align: "right" });
+  doc.setFont("helvetica", "bold"); doc.text(TTD.nama, x, y + 24, { align: "right" });
+  selesaiPdf(doc, w, "Rekap_Dosen_" + tglIni() + ".pdf");
+}
+function unduhRekapDosen() {
+  var t = rdData();
+  unduhXlsx([t.head].concat(t.body), "Rekap Dosen", "Rekap_Dosen_" + ($("rdt").value === "dosen" ? "per_Dosen_" : "per_Jadwal_") + tglIni() + ".xlsx");
 }
 
 // ----- Nonaktifkan akun Mahasiswa (Pengawas / Panitia) -----

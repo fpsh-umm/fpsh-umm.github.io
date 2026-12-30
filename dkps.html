@@ -208,13 +208,13 @@ function muat(segar, diam) {
   return minta(sudahRinci, !!segar).then(function (j) {
     if (n !== nomorMuat) return;
     terima(j);
-    banner(j.tersambung ? "Tersambung ke Google Spreadsheet." : "Belum ada isian data: spreadsheet program studi ini belum disambungkan.", j.tersambung);
+    banner(j.tersambung ? "Tersambung ke Database Prodi." : "Belum ada isian data: spreadsheet program studi ini belum disambungkan.", j.tersambung);
     tayang();
     if (sudahRinci || !j.tersambung || !j.boleh.lihat) return;
     banner("Memuat tabel rinci di latar belakang…", true);
     return minta(true, false).then(function (k) {
       if (n !== nomorMuat) return;
-      terima(k); banner("Tersambung ke Google Spreadsheet.", true); tayang();
+      terima(k); banner("Tersambung ke Database Prodi.", true); tayang();
     });
   }).catch(function (e) { if (n === nomorMuat) banner("Gagal memuat (" + e.message + ")."); });
 }

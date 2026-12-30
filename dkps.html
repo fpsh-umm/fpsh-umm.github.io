@@ -179,17 +179,43 @@ function api(badan) {
 }
 function lupakanSesi() { token = ""; pengguna = null; data = null; sesiSimpan(""); if ($("#dlg").open) $("#dlg").close(); bangun(); }
 function banner(pesan, ok) { var b = $("#banner"); b.textContent = pesan; b.className = ok ? "ok" : ""; }
+/* Salinan Ringkasan (data publik) di browser, agar halaman tampil seketika. */
+function salinan(id) {
+  try {
+    var s = JSON.parse(ambil("dkps_r_" + id));
+    return s && s.ringkasan ? { sementara: true, prodi: id, tersambung: true, ringkasan: s.ringkasan, diperbarui: s.diperbarui, boleh: { lihat: false, ubah: false } } : null;
+  } catch (e) { return null; }
+}
+function terima(j) {
+  /* pertahankan tabel yang sudah termuat selagi Ringkasan diperbarui */
+  if (!j.sheets && j.boleh.lihat && data && data.sheets && data.prodi === j.prodi) j.sheets = data.sheets;
+  data = j; daftarProdi = j.daftarProdi; pengguna = j.pengguna;
+  if (j.tersambung) simpan("dkps_r_" + j.prodi, JSON.stringify({ ringkasan: j.ringkasan, diperbarui: j.diperbarui }));
+  else simpan("dkps_r_" + j.prodi, "");
+  isiProdi();
+}
 function muat(segar, diam) {
-  var n = ++nomorMuat;
+  var n = ++nomorMuat, id = prodi;
   if (!urlApi()) { banner("Belum tersambung ke server. Hanya Ringkasan yang tersedia."); bangun(); return Promise.resolve(); }
-  if (!diam) banner("Memuat data…");
-  return api({ aksi: "muat", prodi: prodi, segar: !!segar }).then(function (j) {
-    if (n !== nomorMuat) return;
-    data = j; daftarProdi = j.daftarProdi; pengguna = j.pengguna;
-    banner(j.tersambung ? "Tersambung ke Google Spreadsheet." : "Belum ada isian data: spreadsheet program studi ini belum disambungkan.", j.tersambung);
-    isiProdi();
+  if (!data && (data = salinan(id))) bangun();
+  if (!diam) banner(data ? "Memperbarui data…" : "Memuat data…");
+  function tayang() {
     var y = window.scrollY, sibuk = diam && ($("#dlg").open || /saring|cari|sandi|user/.test((document.activeElement || {}).id || ""));
     if (!sibuk) { bangun(); window.scrollTo(0, y); }
+  }
+  function minta(rinci, paksa) { return api({ aksi: "muat", prodi: id, rinci: rinci, segar: paksa }); }
+  var sudahRinci = !!(token && data && data.sheets);
+  return minta(sudahRinci, !!segar).then(function (j) {
+    if (n !== nomorMuat) return;
+    terima(j);
+    banner(j.tersambung ? "Tersambung ke Google Spreadsheet." : "Belum ada isian data: spreadsheet program studi ini belum disambungkan.", j.tersambung);
+    tayang();
+    if (sudahRinci || !j.tersambung || !j.boleh.lihat) return;
+    banner("Memuat tabel rinci di latar belakang…", true);
+    return minta(true, false).then(function (k) {
+      if (n !== nomorMuat) return;
+      terima(k); banner("Tersambung ke Google Spreadsheet.", true); tayang();
+    });
   }).catch(function (e) { if (n === nomorMuat) banner("Gagal memuat (" + e.message + ")."); });
 }
 
@@ -480,6 +506,7 @@ function tampil() {
   var id = location.hash.slice(1), q = $("#cari").value.trim().toLowerCase(), m = $("#isi");
   var dikenal = !!JUDUL[id];
   if (id === "masuk" && !pengguna) { m.innerHTML = ringkasan() + halamanMasuk(); pasangMasuk(); }
+  else if ((dikenal || q) && token && urlApi() && (!data || data.sementara || (data.tersambung && bolehLihat() && !data.sheets))) m.innerHTML = '<div class="card kosong">Memuat tabel…</div>';
   else if ((dikenal || q) && !bolehLihat()) {
     m.innerHTML = '<div class="card kosong">' + (pengguna ? "Akun Anda hanya dapat melihat Ringkasan untuk program studi ini." : 'Tabel rinci hanya untuk pengguna terdaftar.<br><br><a class="btn utama" href="#masuk">Masuk</a>') + "</div>";
   } else if (q) m.innerHTML = pencarian(q);

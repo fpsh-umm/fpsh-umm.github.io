@@ -380,15 +380,16 @@ function bukaGambar(k) {
   var g = GAMBAR[k]; if (!g) return;
   dlg('<div class="gh"><h3>' + esc(g.t) + '</h3><button class="btn" onclick="tutup()" aria-label="Tutup">✕</button></div><img src="' + g.src + '" alt="' + esc(g.t) + '">', "gbr");
 }
-// Dalam teks pengumuman: "Tata Tertib Ujian" & "Ketentuan Pakaian & Penampilan" membuka gambar, alamat http(s):// membuka tab baru.
-var POLA_TAUTAN = /(tata\s*tertib(?:\s+ujian)?)|(ketentuan\s+(?:berpakaian|pakaian)(?:\s*(?:dan|&)\s*(?:berpenampilan|penampilan))?)|(https?:\/\/[^\s<>"']+)/gi;
+// Dalam teks pengumuman: "Panduan Pengguna (Mahasiswa)" membuka flipbook di tab baru, "Tata Tertib Ujian" & "Ketentuan Pakaian & Penampilan" membuka gambar, alamat http(s):// membuka tab baru.
+var PANDUAN_MHS = "Panduan_Mahasiswa_Flipbook.html"; // taruh berkas ini satu folder dengan Ujian.html
+var POLA_TAUTAN = /(panduan\s+pengguna\s*(?:\(\s*mahasiswa\s*\)|mahasiswa))|(tata\s*tertib(?:\s+ujian)?)|(ketentuan\s+(?:berpakaian|pakaian)(?:\s*(?:dan|&)\s*(?:berpenampilan|penampilan))?)|(https?:\/\/[^\s<>"']+)/gi;
 function teksPengumuman(l) {
   var out = "", i = 0, m, re = new RegExp(POLA_TAUTAN.source, "gi");
   while ((m = re.exec(l))) {
-    var s = m[0], pop = m[1] ? "tatib" : m[2] ? "pakaian" : "", t = "";
-    if (m[3]) { t = s.match(/[.,;:!?)\]]+$/); t = t ? t[0] : ""; s = s.slice(0, s.length - t.length); }
+    var s = m[0], pop = m[2] ? "tatib" : m[3] ? "pakaian" : "", href = m[1] ? PANDUAN_MHS : "", t = "";
+    if (m[4]) { t = s.match(/[.,;:!?)\]]+$/); t = t ? t[0] : ""; s = s.slice(0, s.length - t.length); }
     out += esc(l.slice(i, m.index));
-    out += pop ? '<a class="lk" href="#" data-pop="' + pop + '">' + esc(s) + "</a>" : '<a class="lk" href="' + esc(s) + '" target="_blank" rel="noopener noreferrer">' + esc(s) + "</a>";
+    out += pop ? '<a class="lk" href="#" data-pop="' + pop + '">' + esc(s) + "</a>" : '<a class="lk" href="' + esc(href || s) + '" target="_blank" rel="noopener noreferrer">' + esc(s) + "</a>";
     out += esc(t); i = m.index + m[0].length;
   }
   return out + esc(l.slice(i));

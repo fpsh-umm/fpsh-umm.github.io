@@ -167,6 +167,21 @@ input,select{font-size:16px}.card,.b h3,.m,.t{overflow-wrap:anywhere}
 .card.ses-V,.card.ses-5{--sb:#fcdde8;--sg:#d12f6a}
 :root[data-theme=dark] .card.ses-V,:root[data-theme=dark] .card.ses-5{--sb:#531a32}
 .card.ses-I .t,.card.ses-1 .t,.card.ses-II .t,.card.ses-2 .t,.card.ses-III .t,.card.ses-3 .t,.card.ses-IV .t,.card.ses-4 .t,.card.ses-V .t,.card.ses-5 .t{background:var(--sb);box-shadow:inset 6px 0 0 var(--sg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Editor jawaban berformat */
+.rtb{display:flex;flex-wrap:wrap;gap:1px;align-items:center;margin-top:6px;padding:3px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.rtb[hidden],.rtp[hidden]{display:none}
+.rtb button,.rtw,.rtb select{flex:none;height:30px;min-width:28px;padding:0 5px;border:1px solid transparent;border-radius:6px;background:none;color:inherit;font:inherit;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rtb select{border-color:var(--line);background:var(--card);justify-content:flex-start}
+.rtb button:hover,.rtw:hover{border-color:var(--line);background:var(--card)}
+.rtw{position:relative}.rtw span{font-weight:700;border-bottom:4px solid #c00000;line-height:1.1}.rtw input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.rtp{display:flex;flex-wrap:wrap;gap:3px;max-height:116px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:10px;margin-top:4px;font-size:.88rem;flex:none}
+.rtp button{min-width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;font-size:1rem;cursor:pointer}
+.uja #ujj{flex:1 0 260px;min-height:260px;overflow:auto;margin-top:4px;height:auto;line-height:1.55;text-align:left;user-select:text;-webkit-user-select:text}
+.uja #ujj:empty::before{content:attr(data-ph);color:var(--mut)}
+.uja{overflow:auto}
+.uja>.ujbtn{position:sticky;bottom:0;flex:none;background:var(--card);padding-bottom:2px}
+@media (max-width:760px){.rtb{flex-wrap:nowrap;overflow-x:auto}.uja #ujj{height:35dvh;min-height:180px;width:100%}}
+.rt{word-break:break-word;white-space:pre-wrap}.rt p,.rt div{margin:0 0 .4em}.rt p:empty{min-height:1.2em}.rt h2,.rt h3,.rt h4{margin:.5em 0 .3em;line-height:1.3}.rt h2{font-size:1.35em}.rt h3{font-size:1.18em}.rt h4{font-size:1.04em}.rt ul,.rt ol{margin:.3em 0;padding-left:1.6em}.rt blockquote{margin:.5em 0;padding:.2em 0 .2em 12px;border-left:4px solid #b8bfe6;color:var(--mut)}.rt hr{border:0;border-top:1px solid var(--line);margin:.8em 0}
 </style>
 </head>
 <body>
@@ -979,7 +994,7 @@ function dlgRekapDosen() {
 }
 async function muatRekapDosen() {
   var x = $("rdx"); x.innerHTML = "Memuat…";
-  try { RD.d = (await post({ aksi: "rekapDosen" })).data; gambarRekapDosen(); }
+  try { var j = await post({ aksi: "rekapDosen" }); RD.d = j.data; RD.lepas = j.lepas || []; RD.dilewati = j.dilewati || []; gambarRekapDosen(); }
   catch (e) { x.innerHTML = '<div class="err">' + esc(e.message) + '</div><button class="btn" onclick="tutup()">Tutup</button>'; }
 }
 function rdRingkas(rows) {
@@ -994,8 +1009,17 @@ function gambarRekapDosen() {
   x.innerHTML = '<div class="hint" style="margin:0 0 8px">' + esc(s.soal) + "<br>" + esc(s.nilai) + "</div>" +
     '<div style="overflow:auto;max-height:46vh"><table class="ut" style="width:100%"><tr>' + t.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr>" +
     (t.body.length ? t.body.map(function (r) { return "<tr>" + r.map(function (v, i) { return i === 1 || (i === 2 && $("rdt").value === "jadwal") ? '<td style="white-space:pre-line">' + esc(v) + "</td>" : sel(v); }).join("") + "</tr>"; }).join("") : '<tr><td colspan="8" class="hint">Tidak ada data yang cocok.</td></tr>') + "</table></div>" +
-    '<div class="hint">"Sudah" berarti seluruh soal terunggah, atau seluruh jawaban terkirim sudah diberi nilai.</div>' +
+    '<div class="hint">"Sudah" berarti seluruh soal terunggah, atau seluruh jawaban terkirim sudah diberi nilai.</div>' + rdPeringatan() +
     '<div style="margin-top:10px"><button class="btn pri" onclick="cetakRekapDosen()">🖨 Cetak PDF</button> <button class="btn" onclick="unduhRekapDosen()">⬇ Unduh .xlsx</button> <button class="btn" onclick="muatRekapDosen()">↻ Segarkan</button> <button class="btn" onclick="tutup()">Tutup</button></div>';
+}
+// Berkas soal / baris jadwal yang tidak ikut terhitung, agar Panitia tahu penyebabnya.
+function rdPeringatan() {
+  var l = RD.lepas || [], d = RD.dilewati || [], h = "";
+  if (d.length) h += '<div class="err" style="margin:8px 0">⚠ Baris ' + esc(d.join(", ")) + " di sheet Ujian dilewati karena Tanggal tidak terbaca. Gunakan format dd/mm/yyyy.</div>";
+  if (l.length) h += '<details open style="margin:8px 0"><summary class="err" style="cursor:pointer">⚠ ' + l.length + " berkas soal di sheet Berkas tidak cocok dengan jadwal</summary>" +
+    '<div style="overflow:auto;max-height:28vh"><table class="ut" style="width:100%"><tr><th style="text-align:left">Dosen</th><th style="text-align:left">Mata Kuliah</th><th>Kelas</th><th style="text-align:left">Penyebab</th></tr>' +
+    l.map(function (x) { return "<tr><td>" + esc(x.dosen) + "</td><td>" + esc(x.matkul) + "<br>" + esc(x.prodi) + "</td><td>" + esc(x.kelas) + "</td><td>" + esc(x.sebab) + "</td></tr>"; }).join("") + "</table></div></details>";
+  return h;
 }
 function rdJudul() {
   var f = $("rdf").value, a = $("rdd").value, b = $("rds").value, j = $("rdj").value;
@@ -1496,6 +1520,256 @@ async function simpanNilai(k, inp) {
   } catch (x) { inp.style.borderColor = "var(--err)"; e.textContent = x.message; }
   inp.disabled = false;
 }
+/* ---------- Format teks jawaban (toolbar editor) ----------
+   Jawaban berformat disimpan sebagai RT + HTML. Jawaban lama tanpa penanda RT tetap dibaca sebagai teks biasa.
+   HTML dari mahasiswa SELALU disaring (rtBersih) sebelum ditampilkan, termasuk di akun Dosen. */
+var RT = "<!--rt-->";
+var RT_TAG = { P: "p", DIV: "div", BR: "br", H1: "h2", H2: "h2", H3: "h3", H4: "h4", B: "b", STRONG: "b", I: "i", EM: "i", U: "u", S: "s", STRIKE: "s", DEL: "s", SUP: "sup", SUB: "sub", UL: "ul", OL: "ol", LI: "li", BLOCKQUOTE: "blockquote", HR: "hr", SPAN: "span", FONT: "span" };
+function rtGaya(el) {
+  var s = [], a = String(el.style.textAlign || el.getAttribute("align") || "").toLowerCase(), c = el.style.color || el.getAttribute("color") || "", m = parseInt(el.style.marginLeft, 10);
+  if (/^(left|center|right|justify)$/.test(a)) s.push("text-align:" + a);
+  if (/^(#[0-9a-f]{3,6}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))$/i.test(c)) s.push("color:" + c);
+  if (m > 0) s.push("margin-left:" + Math.min(m, 200) + "px");
+  return s.join(";");
+}
+function rtSalin(asal, tujuan, dalam) {
+  Array.prototype.forEach.call(asal.childNodes, function (n) {
+    if (n.nodeType === 3) return tujuan.appendChild(document.createTextNode(n.nodeValue));
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|SVG|MATH)$/i.test(n.nodeName)) return;
+    var t = RT_TAG[n.nodeName];
+    if (!t || dalam > 40) return rtSalin(n, tujuan, dalam + 1);
+    var g = rtGaya(n);
+    if (t === "blockquote" && /margin/i.test(n.getAttribute("style") || "")) { t = "div"; if (!/margin-left/.test(g)) g += (g ? ";" : "") + "margin-left:40px"; } // hasil tombol "Menjorok"
+    var e = document.createElement(t);
+    if (g) e.setAttribute("style", g);
+    rtSalin(n, e, dalam + 1); tujuan.appendChild(e);
+  });
+}
+// Mengembalikan elemen <div> berisi HTML yang hanya memuat tag & gaya yang diizinkan (tanpa atribut lain).
+function rtBersih(html) {
+  var src = new DOMParser().parseFromString("<body>" + html, "text/html").body, d = document.createElement("div");
+  rtSalin(src, d, 0); return d;
+}
+function rtHtml(jawaban) { // isi editor / tampilan dari nilai tersimpan
+  var j = String(jawaban || "");
+  if (j.indexOf(RT) === 0) return rtBersih(j.slice(RT.length)).innerHTML;
+  return j ? j.replace(/\r/g, "").split("\n").map(function (l) { return "<p>" + (esc(l) || "<br>") + "</p>"; }).join("") : "";
+}
+function rtTeks(jawaban) { // teks polos (untuk .xlsx)
+  var j = String(jawaban || "");
+  if (j.indexOf(RT) !== 0) return j;
+  var out = "";
+  (function jalan(n) {
+    Array.prototype.forEach.call(n.childNodes, function (c) {
+      if (c.nodeType === 3) { out += c.nodeValue; return; }
+      var t = c.nodeName, blok = /^(P|DIV|H2|H3|H4|LI|BLOCKQUOTE|HR|UL|OL)$/.test(t);
+      if (t === "BR") { out += "\n"; return; }
+      if (blok && out && !/\n$/.test(out)) out += "\n";
+      if (t === "LI") out += c.parentNode.nodeName === "OL" ? (Array.prototype.indexOf.call(c.parentNode.children, c) + 1) + ". " : "• ";
+      if (t === "SUP") out += "^"; if (t === "SUB") out += "_";
+      if (t === "HR") out += "----------";
+      jalan(c);
+      if (blok && !/\n$/.test(out)) out += "\n";
+    });
+  })(rtBersih(j.slice(RT.length)));
+  return out.replace(/\u00a0/g, " ").replace(/\n+$/, "");
+}
+var RT_RANGE = null;
+var RT_SIMBOL = "± × ÷ = ≠ ≈ ≤ ≥ < > ∞ √ ∛ ∑ ∏ ∫ ∂ ∆ ∇ π θ α β γ δ ε λ μ σ φ ω Ω Σ Φ → ← ↔ ⇒ ⇔ ↑ ↓ ∈ ∉ ⊂ ⊆ ∪ ∩ ∅ ∀ ∃ ¬ ∧ ∨ ∠ ⊥ ∥ ° ′ ½ ¼ ¾ ² ³ ₁ ₂ • … – — “ ” ‘ ’ © ® ™ Rp € £ ¥".split(" ");
+function rtToolbar() {
+  var b = function (cmd, label, judul, arg) { return '<button type="button" title="' + judul + '" aria-label="' + judul + '" data-c="' + cmd + '"' + (arg ? ' data-a="' + arg + '"' : "") + ">" + label + "</button>"; };
+  var garis = function (d) { return '<svg viewBox="0 0 18 18" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  return '<div class="rtb" id="rtb">' +
+    '<select id="rtf" title="Gaya paragraf" aria-label="Gaya paragraf"><option value="p">Paragraf</option><option value="h2">Judul 1</option><option value="h3">Judul 2</option><option value="h4">Judul 3</option></select>' +
+    b("bold", "<b>B</b>", "Tebal (Ctrl+B)") + b("italic", "<i>I</i>", "Miring (Ctrl+I)") + b("underline", "<u>U</u>", "Garis bawah (Ctrl+U)") + b("strikeThrough", "<s>ABC</s>", "Coret") +
+    b("superscript", "x²", "Pangkat (superscript)") + b("subscript", "x₂", "Indeks bawah (subscript)") +
+    b("insertUnorderedList", garis("M6 4h10M6 9h10M6 14h10M2 4h1M2 9h1M2 14h1"), "Daftar berpoin") + b("insertOrderedList", "1.", "Daftar bernomor") + b("formatBlock", "❝", "Kutipan", "blockquote") +
+    b("justifyLeft", garis("M2 3h14M2 7h9M2 11h14M2 15h9"), "Rata kiri") + b("justifyCenter", garis("M2 3h14M5 7h8M2 11h14M5 15h8"), "Rata tengah") + b("justifyRight", garis("M2 3h14M7 7h9M2 11h14M7 15h9"), "Rata kanan") + b("justifyFull", garis("M2 3h14M2 7h14M2 11h14M2 15h14"), "Rata kiri-kanan") +
+    b("outdent", "⇤", "Kurangi menjorok") + b("indent", "⇥", "Menjorok") + b("insertHorizontalRule", "―", "Garis pemisah") +
+    '<label class="rtw" title="Warna teks"><span id="rtwa">A</span><input type="color" id="rtw" value="#c00000" aria-label="Warna teks"></label>' +
+    b("hapusFormat", "⌫", "Hapus format") + b("simbol", "Ω", "Karakter khusus") + b("undo", "↶", "Urungkan (Ctrl+Z)") + b("redo", "↷", "Ulangi (Ctrl+Y)") + b("bantuan", "?", "Bantuan") +
+    '</div><div class="rtp" id="rtp" hidden></div>';
+}
+function rtPilih() { // kembalikan kursor ke dalam editor sebelum menjalankan perintah
+  var t = $("ujj"); if (!t || t.readOnly) return false;
+  var s = window.getSelection();
+  if (s.rangeCount && t.contains(s.anchorNode)) return true;
+  t.focus();
+  var r = RT_RANGE;
+  if (!r || !t.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(t); r.collapse(false); }
+  s.removeAllRanges(); s.addRange(r); return true;
+}
+function rtPerintah(c, a) {
+  if (!rtPilih()) return;
+  document.execCommand("styleWithCSS", false, false);
+  if (c === "hapusFormat") { document.execCommand("removeFormat"); document.execCommand("formatBlock", false, "p"); }
+  else document.execCommand(c, false, a || null);
+  UJ.kotor = true;
+}
+function rtPanel(jenis) {
+  var p = $("rtp"); if (!p) return;
+  if (!p.hidden && p.dataset.j === jenis) { p.hidden = true; return; }
+  p.dataset.j = jenis; p.hidden = false;
+  p.innerHTML = jenis === "simbol" ? RT_SIMBOL.map(function (s) { return '<button type="button" data-s="' + esc(s) + '">' + esc(s) + "</button>"; }).join("")
+    : '<div>Blok teks lalu ketuk tombol format. Pintasan: <b>Ctrl+B</b> tebal, <b>Ctrl+I</b> miring, <b>Ctrl+U</b> garis bawah, <b>Ctrl+Z</b> urungkan, <b>Ctrl+Y</b> ulangi. Teks yang ditempel (paste) masuk sebagai teks biasa. Ketuk <b>?</b> lagi untuk menutup.</div>';
+}
+function rtPasang(jawaban, kunci) {
+  var t = $("ujj"), bar = $("rtb");
+  Object.defineProperty(t, "value", { configurable: true,
+    get: function () { var d = rtBersih(t.innerHTML); return d.textContent.trim() || d.querySelector("hr") ? RT + d.innerHTML : ""; },
+    set: function (v) { t.innerHTML = rtHtml(v); } });
+  Object.defineProperty(t, "readOnly", { configurable: true,
+    get: function () { return t.getAttribute("contenteditable") !== "true"; },
+    set: function (v) { t.setAttribute("contenteditable", v ? "false" : "true"); bar.hidden = !!v; if (v) $("rtp").hidden = true; } });
+  t.value = jawaban; t.readOnly = !!kunci; RT_RANGE = null;
+  document.execCommand("defaultParagraphSeparator", false, "p");
+  bar.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); }); // agar blok teks tidak hilang
+  bar.addEventListener("click", function (e) {
+    var x = e.target.closest("button"); if (!x) return;
+    var c = x.dataset.c; if (c === "simbol" || c === "bantuan") return rtPanel(c);
+    rtPerintah(c, x.dataset.a);
+  });
+  $("rtp").addEventListener("mousedown", function (e) { e.preventDefault(); });
+  $("rtp").addEventListener("click", function (e) { var x = e.target.closest("[data-s]"); if (x) rtPerintah("insertText", x.dataset.s); });
+  $("rtf").addEventListener("change", function () { rtPerintah("formatBlock", this.value); });
+  $("rtw").addEventListener("change", function () { $("rtwa").style.borderColor = this.value; rtPerintah("foreColor", this.value); });
+  var ingat = function () { var s = window.getSelection(); if (s.rangeCount && t.contains(s.anchorNode)) RT_RANGE = s.getRangeAt(0).cloneRange(); };
+  t.addEventListener("keyup", ingat); t.addEventListener("mouseup", ingat); t.addEventListener("touchend", ingat); t.addEventListener("input", ingat); t.addEventListener("blur", ingat);
+  // Tempel selalu sebagai teks biasa; seret-lepas isi dari luar ditolak.
+  t.addEventListener("paste", function (e) { e.preventDefault(); if (!t.readOnly) document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
+  t.addEventListener("drop", function (e) { e.preventDefault(); });
+}
+// Sisipkan penanda [Foto N] sebagai baris sendiri, setelah paragraf tempat kursor berada.
+function rtSisipTanda(tanda) {
+  var t = $("ujj"), p = document.createElement("p"), n = RT_RANGE && t.contains(RT_RANGE.startContainer) ? RT_RANGE.startContainer : null;
+  p.textContent = tanda;
+  while (n && n !== t && n.parentNode !== t) n = n.parentNode;
+  t.insertBefore(p, n && n !== t ? n.nextSibling : null);
+  var q = document.createElement("p"); q.innerHTML = "<br>"; t.insertBefore(q, p.nextSibling);
+  var r = document.createRange(); r.setStart(q, 0); r.collapse(true); RT_RANGE = r;
+}
+// Tampilan jawaban berformat untuk tombol "Baca": penanda [Foto N] diganti fotonya.
+function rtSusun(jawaban, gambar, fig, pakai) {
+  var d = rtBersih(jawaban.slice(RT.length)), w = document.createTreeWalker(d, 4), teks = [], n;
+  while ((n = w.nextNode())) if (/\[Foto \d+\]/.test(n.nodeValue)) teks.push(n);
+  teks.forEach(function (node) {
+    var pot = document.createDocumentFragment();
+    node.nodeValue.split(/(\[Foto \d+\])/).forEach(function (s) {
+      var m = /^\[Foto (\d+)\]$/.exec(s);
+      if (m && gambar.hasOwnProperty(m[1]) && !pakai[m[1]]) { var h = document.createElement("div"); h.innerHTML = fig(m[1]); pot.appendChild(h.firstChild); }
+      else if (s) pot.appendChild(document.createTextNode(s));
+    });
+    node.parentNode.replaceChild(pot, node);
+  });
+  return '<div class="rt">' + d.innerHTML + "</div>";
+}
+var RT_CSS = ".rt{word-break:break-word;white-space:pre-wrap}.rt p,.rt div{margin:0 0 .4em}.rt p:empty{min-height:1.2em}.rt h2,.rt h3,.rt h4{margin:.5em 0 .3em;line-height:1.3}.rt h2{font-size:1.35em}.rt h3{font-size:1.18em}.rt h4{font-size:1.04em}.rt ul,.rt ol{margin:.3em 0;padding-left:1.6em}.rt blockquote{margin:.5em 0;padding:.2em 0 .2em 12px;border-left:4px solid #b8bfe6;color:#555}.rt hr{border:0;border-top:1px solid #999;margin:.8em 0}";
+
+// ----- PDF untuk jawaban berformat -----
+function rtBlok(d) { // HTML bersih -> daftar blok {runs, rata, jorok, nomor, kutip, besar} / {hr} / {foto}
+  var out = [], cur = null;
+  function baru(g) { cur = { runs: [], rata: g.rata, jorok: g.jorok, kutip: g.kutip, besar: g.besar, nomor: "" }; out.push(cur); }
+  function jalan(node, g, s) {
+    Array.prototype.forEach.call(node.childNodes, function (c) {
+      if (c.nodeType === 3) {
+        c.nodeValue.split(/(\[Foto \d+\])/).forEach(function (x) {
+          var m = /^\[Foto (\d+)\]$/.exec(x);
+          if (m) { out.push({ foto: m[1], tanda: x, g: g }); cur = null; return; }
+          if (!x) return; if (!cur) baru(g);
+          cur.runs.push({ t: x, b: s.b, i: s.i, u: s.u, s: s.s, v: s.v, w: s.w });
+        });
+        return;
+      }
+      var t = c.nodeName, gg = { rata: c.style.textAlign || g.rata, jorok: g.jorok + (parseInt(c.style.marginLeft, 10) > 0 ? parseInt(c.style.marginLeft, 10) / 5 : 0), kutip: g.kutip, besar: g.besar };
+      var ss = { b: s.b || t === "B" || /^H\d$/.test(t), i: s.i || t === "I", u: s.u || t === "U", s: s.s || t === "S", v: t === "SUP" ? 1 : t === "SUB" ? -1 : s.v, w: c.style.color || s.w };
+      if (t === "BR") { if (!cur) baru(g); cur = null; return; }
+      if (t === "HR") { out.push({ hr: true }); cur = null; return; }
+      if (t === "UL" || t === "OL") { gg.jorok += 7; cur = null; jalan(c, gg, ss); cur = null; return; }
+      if (/^(P|DIV|H2|H3|H4|LI|BLOCKQUOTE)$/.test(t)) {
+        if (t === "BLOCKQUOTE") { gg.jorok += 6; gg.kutip = true; }
+        if (/^H\d$/.test(t)) gg.besar = t === "H2" ? 14 : t === "H3" ? 12 : 11;
+        cur = null;
+        if (t === "LI") { baru(gg); cur.nomor = c.parentNode.nodeName === "OL" ? (Array.prototype.indexOf.call(c.parentNode.children, c) + 1) + "." : "•"; }
+        if (!c.childNodes.length) baru(gg);
+        jalan(c, gg, ss); cur = null; return;
+      }
+      jalan(c, gg, ss);
+    });
+  }
+  jalan(d, { rata: "", jorok: 0, kutip: false, besar: 10 }, { b: false, i: false, u: false, s: false, v: 0, w: "" });
+  return out;
+}
+function rtWarna(w) {
+  var m = /^#([0-9a-f]{3,6})$/i.exec(w || "");
+  if (m) { var h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1]; return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) || 0; }); }
+  m = /(\d+)\D+(\d+)\D+(\d+)/.exec(w || ""); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+}
+function rtParagrafPdf(k, y, blk) {
+  var doc = k.doc, teks = blk.runs.map(function (r) { return r.t; }).join("");
+  var x0 = k.mL + Math.min(blk.jorok, k.W / 2), lebar = k.R - x0, tinggi = blk.besar * 0.5;
+  if (!teks.trim() && !blk.nomor) return y + 3;
+  if (/[\u0590-\u08FF\uFB1D-\uFEFC]/.test(teks)) return paragrafPdf(k, y, (blk.nomor ? blk.nomor + " " : "") + teks); // Arab/Ibrani: satu baris utuh
+  var pengukur = document.createElement("canvas").getContext("2d");
+  function gaya(r) { return r.b && r.i ? "bolditalic" : r.b ? "bold" : r.i ? "italic" : "normal"; }
+  function siap(r) { doc.setFont("helvetica", gaya(r)); doc.setFontSize(r.v ? blk.besar * 0.7 : blk.besar); }
+  function fontKanvas(r) { return (r.i ? "italic " : "") + (r.b ? "bold " : "") + (r.v ? 25 : 35) + "px Arial, sans-serif"; }
+  function ukur(r, s) { // lebar dalam mm
+    if (PDF_LATIN.test(s)) { siap(r); return doc.getTextWidth(s); }
+    pengukur.font = fontKanvas(r); return pengukur.measureText(s).width * blk.besar / 100;
+  }
+  var baris = [[]], isi = 0;
+  blk.runs.forEach(function (r) {
+    r.t.replace(/\u00a0/g, " ").replace(/\t/g, "    ").split(/(\s+)/).forEach(function (kata) {
+      if (!kata) return;
+      var spasi = !kata.trim(), w = ukur(r, spasi ? kata.replace(/\s/g, " ") : kata);
+      if (isi + w > lebar && isi > 0) { baris.push([]); isi = 0; if (spasi) return; }
+      var potong = w > lebar ? Array.from(kata) : [kata];
+      potong.forEach(function (p) {
+        var lw = potong.length > 1 ? ukur(r, p) : w;
+        if (isi + lw > lebar && isi > 0) { baris.push([]); isi = 0; }
+        baris[baris.length - 1].push({ r: r, t: spasi ? p.replace(/\s/g, " ") : p, w: lw }); isi += lw;
+      });
+    });
+  });
+  baris.forEach(function (l, n) {
+    y = cekHal(k, y, tinggi);
+    while (l.length && !l[l.length - 1].t.trim()) l.pop();
+    var total = l.reduce(function (a, p) { return a + p.w; }, 0), x = x0, celah = 0;
+    if (blk.rata === "center") x += (lebar - total) / 2;
+    else if (blk.rata === "right") x += lebar - total;
+    else if (blk.rata === "justify" && n < baris.length - 1) { var s = l.filter(function (p) { return !p.t.trim(); }).length; if (s) celah = (lebar - total) / s; }
+    if (blk.nomor && n === 0) { siap({}); doc.setTextColor(0); doc.text(blk.nomor, x0 - 1.5, y, { align: "right" }); }
+    if (blk.kutip) { doc.setDrawColor(160); doc.setLineWidth(0.8); doc.line(x0 - 3, y - 3.6, x0 - 3, y + 1.2); doc.setLineWidth(0.2); }
+    l.forEach(function (p) {
+      var r = p.r, c = rtWarna(r.w), naik = r.v > 0 ? -1.6 : r.v < 0 ? 0.9 : 0;
+      if (p.t.trim()) {
+        if (PDF_LATIN.test(p.t)) { siap(r); doc.setTextColor(c[0], c[1], c[2]); doc.text(p.t, x, y + naik); }
+        else {
+          var cv = document.createElement("canvas"); cv.width = Math.max(1, Math.ceil(p.w * 100 / blk.besar)); cv.height = 50;
+          var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.font = fontKanvas(r); g.fillStyle = "rgb(" + c.join(",") + ")"; g.fillText(p.t, 0, 38);
+          doc.addImage(cv.toDataURL("image/jpeg", .92), "JPEG", x, y + naik - 38 * blk.besar / 100, p.w, 50 * blk.besar / 100);
+        }
+      }
+      doc.setDrawColor(c[0], c[1], c[2]); doc.setLineWidth(0.2);
+      if (r.u) doc.line(x, y + 0.8, x + p.w, y + 0.8);
+      if (r.s) doc.line(x, y - 1.1, x + p.w, y - 1.1);
+      x += p.w + (p.t.trim() ? 0 : celah);
+    });
+    y += tinggi;
+  });
+  doc.setTextColor(0); doc.setDrawColor(150);
+  return y + (blk.besar > 10 ? 1.5 : 0);
+}
+function rtPdf(k, y, jawaban, gambar, pakai, foto) {
+  rtBlok(rtBersih(jawaban.slice(RT.length))).forEach(function (b) {
+    if (b.foto) {
+      if (gambar[b.foto] && !pakai[b.foto]) y = foto(b.foto, y);
+      else y = rtParagrafPdf(k, y, { runs: [{ t: b.tanda, v: 0 }], rata: "", jorok: b.g.jorok, besar: 10, nomor: "" });
+    } else if (b.hr) { y = cekHal(k, y, 5); k.doc.setDrawColor(150); k.doc.line(k.mL, y - 2, k.R, y - 2); y += 3; }
+    else y = rtParagrafPdf(k, y, b);
+  });
+  return y;
+}
 // Jawaban ketikan dan foto tulisan tangan/gambar ditampilkan sebagai SATU dokumen:
 // foto muncul tepat di posisi penanda [Foto N]; foto tanpa penanda menyusul di akhir jawaban yang sama.
 function susunJawaban(teks, gambar) {
@@ -1504,6 +1778,7 @@ function susunJawaban(teks, gambar) {
     pakai[n] = 1;
     return "<figure>" + (gambar[n] ? '<img src="data:image/jpeg;base64,' + gambar[n] + '" alt="Foto ' + n + '" onclick="this.classList.toggle(\'z\')">' : '<div class="gagal">Foto ' + n + " gagal dimuat. Tutup tab ini lalu klik Baca lagi.</div>") + "<figcaption>Foto " + n + "</figcaption></figure>";
   }
+  if (String(teks || "").indexOf(RT) === 0) { out = rtSusun(teks, gambar, fig, pakai); bagian = []; }
   bagian.forEach(function (t) {
     var m = /^\[Foto (\d+)\]$/.exec(t);
     if (m && gambar.hasOwnProperty(m[1]) && !pakai[m[1]]) out += fig(m[1]);
@@ -1526,7 +1801,7 @@ async function lihatJwb(k) {
     if (w.closed) return;
   }
   var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jawaban ' + s(p.nama) + '</title><style>' +
-    "body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;line-height:1.6;color:#1a1d2e}.j{border:1px solid #d5d8e5;border-radius:12px;padding:14px}.t{white-space:pre-wrap;word-break:break-word}figure{margin:12px 0;text-align:center;break-inside:avoid}img{max-width:100%;max-height:90vh;cursor:zoom-in}img.z{max-width:none;max-height:none;cursor:zoom-out}.j{overflow:auto}figcaption{font-size:.8rem;color:#667}.gagal{color:#b00020;border:1px dashed #b00020;padding:20px}@media print{img,img.z{max-width:100%;max-height:240mm}.j{border:0;padding:0;overflow:visible}}" +
+    "body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;line-height:1.6;color:#1a1d2e}.j{border:1px solid #d5d8e5;border-radius:12px;padding:14px}.t{white-space:pre-wrap;word-break:break-word}figure{margin:12px 0;text-align:center;break-inside:avoid}img{max-width:100%;max-height:90vh;cursor:zoom-in}img.z{max-width:none;max-height:none;cursor:zoom-out}.j{overflow:auto}figcaption{font-size:.8rem;color:#667}.gagal{color:#b00020;border:1px dashed #b00020;padding:20px}" + RT_CSS + "@media print{img,img.z{max-width:100%;max-height:240mm}.j{border:0;padding:0;overflow:visible}}" +
     "</style></head><body><h2 style='margin:0 0 4px'>" + s(p.nama) + " (" + s(p.nim) + ")</h2><div style='color:#667;margin-bottom:14px'>" + s(d.matkul) + " · Kelas " + s(d.kelas) + " · " + s(d.tanggal) + "<br>Status: " + s(p.status || "-") + (p.dikirim ? " · dikirim " + s(p.dikirim) : p.diubah ? " · diubah " + s(p.diubah) : "") + (p.nilai ? " · Nilai: <b>" + s(String(p.nilai).replace(".", ",")) + "</b>" : "") + "</div>" +
     '<div class="j">' + susunJawaban(p.jawaban, gambar) + "</div></body></html>";
   w.document.open(); w.document.write(html); w.document.close();
@@ -1575,7 +1850,8 @@ function buatPdfJawaban(J, d, p, gambar, info) {
     doc.addImage(uri, "JPEG", k.mL + (k.W - w) / 2, y, w, h); y += h + 4;
     doc.setFont("helvetica", "italic"); doc.setFontSize(8); doc.text("Foto " + n, (k.mL + k.R) / 2, y, { align: "center" }); y += 6;
   }
-  String(p.jawaban || "").replace(/\r/g, "").replace(/\t/g, "    ").split(/(\[Foto \d+\])/).forEach(function (bagian) {
+  if (String(p.jawaban || "").indexOf(RT) === 0) y = rtPdf(k, y, p.jawaban, gambar, pakai, function (n, yy) { y = yy; foto(n); return y; });
+  else String(p.jawaban || "").replace(/\r/g, "").replace(/\t/g, "    ").split(/(\[Foto \d+\])/).forEach(function (bagian) {
     var m = /^\[Foto (\d+)\]$/.exec(bagian);
     if (m && gambar[m[1]] && !pakai[m[1]]) return foto(m[1]);
     bagian = bagian.replace(/^\n+|\n+$/g, "");
@@ -1638,10 +1914,10 @@ async function unduhXlsx(baris, namaSheet, namaBerkas) {
 }
 function unduhJD() {
   var MAKS = 32000; // batas Excel 32.767 karakter per sel: jawaban yang sangat panjang dilanjutkan ke kolom berikutnya
-  var lanjut = JD.data.some(function (p) { return String(p.jawaban || "").length > MAKS; });
+  var lanjut = JD.data.some(function (p) { return rtTeks(p.jawaban).length > MAKS; });
   var l = [["NIM", "Nama", "Hadir", "Waktu Hadir", "Status Jawaban", "Diubah", "Dikirim", "Nilai", "Jumlah Foto", "Jawaban"].concat(lanjut ? ["Jawaban (lanjutan)"] : [])];
   JD.data.forEach(function (p) {
-    var j = String(p.jawaban || "");
+    var j = rtTeks(p.jawaban);
     l.push([String(p.nim), p.nama, p.hadir, p.waktuHadir, p.status, p.diubah, p.dikirim, p.nilai ? Number(String(p.nilai).replace(",", ".")) : "", (p.foto || []).length, j.slice(0, MAKS)].concat(lanjut ? [j.slice(MAKS)] : []));
   });
   unduhXlsx(l, "Jawaban", "Jawaban_" + JD.matkul + "_" + JD.kelas + "_" + JD.tanggal + ".xlsx");
@@ -1694,11 +1970,12 @@ async function bukaUjian(id, btn) {
     var kunci = j.status === "Terkirim";
     dlg('<div class="ujh"><div><b>' + esc(j.matkul) + '</b> <span class="kds">Kode Soal: ' + esc(j.kodeSoal) + '</span><br><span class="hint" style="margin:0">' + esc(j.nama_mhs) + " (" + esc(j.nim) + ')</span></div><div class="ujt" id="ujt">--:--</div></div>' +
       '<div class="ujb"><div class="ujs"><div id="ujf" class="pdfv" oncontextmenu="return false"><div class="hint">Memuat soal…</div></div></div>' +
-      '<div class="uja"><b>Jawaban</b><textarea class="f" id="ujj" ' + (kunci ? "readonly" : "") + ' maxlength="45000" placeholder="Ketik jawaban Anda di sini…">' + esc(j.jawaban) + '</textarea>' +
+      '<div class="uja"><b>Jawaban</b>' + rtToolbar() + '<div class="f rt" id="ujj" role="textbox" aria-multiline="true" aria-label="Jawaban" data-ph="Ketik jawaban Anda di sini…"></div>' +
       '<div class="ujfoto"><div class="ujfh"><button class="btn sm" id="ujfa" onclick="ambilKamera()" ' + (kunci ? "hidden" : "") + '>📷 Foto Jawaban Kertas</button><span class="hint">Untuk jawaban yang ditulis/digambar di kertas. Penanda [Foto 1] dst. menunjukkan letaknya di dalam jawaban.</span></div><div class="ujfl" id="ujfl"></div><input type="file" id="ujfi" accept="image/*" capture="environment" hidden onchange="fotoDipilih(this)"></div><div class="ujpv" id="ujpv" hidden></div>' +
       '<div class="hint" id="ujm" style="margin:4px 0 8px">' + (kunci ? "✓ Jawaban sudah dikirim dan terkunci." : j.diubah ? "Draft tersimpan " + esc(j.diubah) + "." : "Belum ada jawaban tersimpan.") + '</div>' +
       '<div class="err" id="uje"></div><div class="ujbtn"><button class="btn" id="ujd" onclick="simpanJwb(false)" ' + (kunci ? "hidden" : "") + '>💾 Simpan Draft</button><button class="btn pri" id="ujk" onclick="kirimJwb()" ' + (kunci ? "hidden" : "") + '>✔ Kirim Jawaban</button><button class="btn" onclick="tutupUjian()">Tutup</button></div></div></div>', "ujian");
     UJ.tm = setInterval(ujTik, 1000); UJ.as = setInterval(function () { if (UJ && UJ.kotor) simpanJwb(false, true); }, 30000);
+    rtPasang(j.jawaban, kunci);
     $("ujj").addEventListener("input", function () { if (UJ) UJ.kotor = true; });
     $("dlg").onkeydown = function (e) { if ((e.ctrlKey || e.metaKey) && /^[sp]$/i.test(e.key)) e.preventDefault(); };
     $("dlg").addEventListener("close", ujBersih, { once: true });
@@ -1736,7 +2013,8 @@ async function simpanJwb(kirim, diam) {
 async function kirimJwb() {
   if (!UJ || !$("ujj")) return;
   if (UJ.unggah) { $("uje").textContent = "Tunggu sampai foto selesai diunggah."; return; }
-  if (!$("ujj").value.trim() && !UJ.foto.length) { $("uje").textContent = "Jawaban masih kosong."; return; }
+  if ($("ujj").value.length > 45000) { $("uje").textContent = "Jawaban terlalu panjang. Kurangi teks atau formatnya."; return; }
+  if (!$("ujj").value && !UJ.foto.length) { $("uje").textContent = "Jawaban masih kosong."; return; }
   if (!confirm("Kirim jawaban sekarang" + (UJ.foto.length ? " beserta " + UJ.foto.length + " foto" : "") + "? Setelah dikirim, jawaban tidak dapat diubah.")) return;
   await simpanJwb(true);
 }
@@ -1800,10 +2078,7 @@ async function unggahFoto() {
     if (UJ !== u) return;
     var n = j.foto.nomor; u.foto.push(j.foto); u.gambar[n] = data; gambarFoto();
     var t = $("ujj"), tanda = "[Foto " + n + "]";
-    if (!t.readOnly) { // sisipkan penanda pada posisi kursor
-      var a = t.selectionStart, b = t.value.slice(0, a), c = t.value.slice(t.selectionEnd), s = (b && !/\n$/.test(b) ? "\n" : "") + tanda + "\n";
-      if (b.length + s.length + c.length <= 45000) { t.value = b + s + c; t.selectionStart = t.selectionEnd = a + s.length; u.kotor = true; simpanJwb(false, true); }
-    }
+    if (!t.readOnly && t.value.length < 44900) { rtSisipTanda(tanda); u.kotor = true; simpanJwb(false, true); } // penanda setelah paragraf kursor
     $("ujm").textContent = "✓ Foto " + n + " tersimpan sebagai bagian dari jawaban.";
   } catch (x) { if (UJ === u) $("uje").textContent = "Foto gagal diunggah: " + x.message + " Silakan foto ulang."; }
   u.unggah = false;
